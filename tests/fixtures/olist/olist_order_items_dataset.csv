@@ -1,0 +1,6 @@
+order_id,order_item_id,product_id,seller_id,shipping_limit_date,price,freight_value
+order_multi,1,product_1,seller_a,2017-01-03 00:00:00,100.00,10.00
+order_multi,2,product_2,seller_a,2017-01-03 00:00:00,50.00,5.00
+order_multi,3,product_3,seller_b,2017-01-03 00:00:00,75.00,7.50
+order_single_a,1,product_4,seller_b,2017-01-04 00:00:00,25.00,4.00
+order_single_b,1,product_5,seller_a,2017-01-05 00:00:00,40.00,6.00

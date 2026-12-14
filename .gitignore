@@ -1,0 +1,70 @@
+# Private working material. Keep all new planning and session files in .local/.
+/.local/
+/Marketplace_Fulfilment_SQL_Project.md
+/planning/
+/notes/
+/scratch/
+/AGENTS.md
+/CLAUDE.md
+/.agents/
+/.codex/
+/.claude/
+/.cursor/
+
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+.envrc
+.pgpass
+.pg_service.conf
+/secrets/
+*.pem
+*.key
+*.p12
+
+# Source data, intermediate files and generated exports
+/data/*
+!/data/README.md
+/outputs/
+/artifacts/
+/models/
+/logs/
+*.log
+
+# Local databases and backups
+/pgdata/
+*.dump
+*.sql.gz
+*.sqlite*
+*.duckdb
+*.duckdb.wal
+
+# Python environments, build products and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local ML experiments
+/mlruns/
+/mlartifacts/
+/mlflow.db*

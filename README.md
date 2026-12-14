@@ -1,0 +1,64 @@
+# Marketplace fulfilment triage
+
+Which 100 orders should a marketplace operations team investigate each morning?
+
+This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) to compare two ways to fill that queue. The baseline prioritises the earliest promised deliveries. The second approach also considers order age, carrier handoff and seller history.
+
+**Phase 1** includes a CSV profiler, a PostgreSQL raw loader and synthetic test data. **Phase 2** adds typed staging, a validated timeline and coverage profiles. See the [build commands, field dictionary and findings](docs/staging.md). **Phase 3** replays 455 mornings. In the held-out period, deadline-first identified 1,640 distinct late orders versus 405 for the milestone rule. Read the [operations memo](reports/decision.md), [rebuild guide](docs/simulation.md) and [synthetic queue](reports/examples/morning.csv).
+
+**Phase 4** compares four model families in 20 Optuna trials tracked locally with MLflow. The selected XGBoost candidate flagged 1,591 distinct late orders. Deadline-first remains the recommended queue. See the [model card](reports/model-card.md) and [training guide](docs/modelling.md).
+
+**Phase 4.5** begins with an [analysis of missed orders, repeated alerts and validation dates](reports/error-analysis.md). The [rolling validation report](reports/rolling-validation.md) compares geography, route history and transit features over 84 mornings. The [final eight-week benchmark](reports/advanced-model-card.md) found that deadline-first with one investigation per order caught all 662 confirmed late orders. See the [reproduction guide](docs/advanced-modelling.md).
+
+**Phase 5** explains the frozen v1 risk score with TreeSHAP. See [two synthetic orders and queue-level factors](reports/explanations.md) and the [offline lookup guide](docs/explanations.md).
+
+**Phase 6** exposes eight read-only operational routes through FastAPI. The [startup and API guide](docs/api.md) includes a synthetic demo, SQL replay checks, PostgreSQL setup and remaining verification limits.
+
+## Try the synthetic batch
+
+From the repository root, use Python 3.9+ with the standard library.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 scripts/prepare_data.py tests/fixtures/olist
+```
+
+Expect 4 orders, 5 items and 2 sellers. The profiler needs no database. For a database run, use Bash, a running local PostgreSQL server and matching client tools (psql 10+ for conditional commands). Use a plain database name with letters, digits and underscores. Set PGHOST, PGPORT and PGUSER if the local defaults do not apply. Use a local password file or interactive authentication. Use a role that can create the test database and its schemas.
+
+```sh
+pg_isready
+createdb fulfilment_test
+PGDATABASE=fulfilment_test tests/test_ingestion.sh
+```
+
+Use a fresh database ending in `_test` for each run. The integration test leaves a changed synthetic batch with three sellers for inspection. For a separate working database, run the following once, then repeat just the loader command as needed.
+
+```sh
+createdb fulfilment_demo
+PGDATABASE=fulfilment_demo scripts/load_data.sh tests/fixtures/olist
+psql -X -d fulfilment_demo -c 'TABLE raw.load_manifest'
+```
+
+Use a dedicated database. A changed input batch replaces the three raw tables' contents and current manifest together. See the [data guide](data/README.md) before loading real files.
+
+## SQL pipeline
+
+Each stage will consume the preceding stages in numerical order.
+
+| Directory | Responsibility |
+| --- | --- |
+| `sql/01_schema/` | Define source tables, types and keys. |
+| `sql/02_staging/` | Standardise source fields and check joins between orders, items and sellers. |
+| `sql/03_snapshots/` | Reconstruct one row per eligible order at each morning cutoff. |
+| `sql/04_features/` | Calculate milestones and seller history using only information available by the cutoff. |
+| `sql/05_ranking/` | Rank both queues with deterministic ties, a shared repeat-alert policy and suggested follow-up actions. |
+| `sql/06_evaluation/` | Join subsequent outcomes to the queues and compare performance on later weeks. |
+
+Start with one morning and verify the order counts before expanding the date range. Keep eventual outcomes out of ranking. Compare unique late orders flagged, the share of slots spent on eventual late orders and the time from first alert to deadline. Historical results can measure warning time. Estimating prevented delays would require a live pilot.
+
+## Working with the repository
+
+- Follow the [data guide](data/README.md) before loading source files.
+- Put small synthetic cases in `tests/fixtures/` and SQL checks for duplicate orders, impossible timestamps and future information in `tests/sql/`.
+- Write generated exports to `outputs/`. Keep reviewed, shareable examples in `reports/examples/`, charts in `reports/figures/` and the decision memo in `reports/`.
+- Keep private plans, notes and experiments under `.local/`. Git ignores that directory.

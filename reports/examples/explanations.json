@@ -1,0 +1,250 @@
+[
+  {
+    "status": "available",
+    "version": {
+      "run_id": "synthetic",
+      "source": "invented",
+      "feature_hash": "synthetic",
+      "schema": "fe5d3495509d7b0e0175d1b90b893fcc1919905ef330f2a80e1be538eca1c1ef",
+      "model_sha256": "8623eab721cad51e1e60c407ffa526f514b45de3c8bd19a40c26ac6a2a67934f",
+      "format": "tree-v1"
+    },
+    "cutoff": "2018-04-02T09:00:00",
+    "order_id": "demo-awaiting-handoff",
+    "deadline": "2018-04-03T00:00:00",
+    "score": 0.7180178165435791,
+    "base_value": -2.3574228286743164,
+    "margin": 0.9346503615379333,
+    "unit": "log_odds",
+    "calibrated": false,
+    "factors": [
+      {
+        "feature": "remaining_hours",
+        "value": {
+          "remaining_hours": 15.0
+        },
+        "direction": "increases",
+        "contribution": 2.926905870437622,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+        "description": "Time to the exclusive promised deadline is 15 hours at cutoff."
+      },
+      {
+        "feature": "handoff",
+        "value": {
+          "handed_off": 0.0,
+          "hours_since_handoff": 0.0
+        },
+        "direction": "increases",
+        "contribution": 0.6569899320602417,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+        "description": "Carrier handoff is not recorded by cutoff. The zero duration represents a missing event."
+      },
+      {
+        "feature": "age_hours",
+        "value": {
+          "age_hours": 96.0
+        },
+        "direction": "decreases",
+        "contribution": -0.39051002264022827,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+        "description": "Order age is 96 hours at cutoff."
+      },
+      {
+        "feature": "seller_history",
+        "value": {
+          "seller_n": 0.0,
+          "seller_rate_delta": 0.0
+        },
+        "direction": "increases",
+        "contribution": 0.09152949787676334,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+        "description": "Seller history has 0 observable deliveries, below the threshold of 20. The rate uses the market fallback. Sparse history does not establish seller underperformance."
+      },
+      {
+        "feature": "approval",
+        "value": {
+          "approved": 1.0,
+          "hours_since_approval": 90.0
+        },
+        "direction": "increases",
+        "contribution": 0.005901806754991412,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+        "description": "Approval is recorded by cutoff. Elapsed time is 90 hours (zero means observed at cutoff)."
+      },
+      {
+        "feature": "seller_count",
+        "value": {
+          "seller_count": 1.0
+        },
+        "direction": "increases",
+        "contribution": 0.0012562988558784127,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+        "description": "The order has 1 linked sellers. This count does not identify responsibility."
+      },
+      {
+        "feature": "ambiguous",
+        "value": {
+          "ambiguous": 0.0
+        },
+        "direction": "neutral",
+        "contribution": 0.0,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+        "description": "The snapshot does not flag milestone ambiguity."
+      }
+    ],
+    "increasing": {
+      "feature": "remaining_hours",
+      "value": {
+        "remaining_hours": 15.0
+      },
+      "direction": "increases",
+      "contribution": 2.926905870437622,
+      "unit": "log_odds",
+      "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+      "description": "Time to the exclusive promised deadline is 15 hours at cutoff."
+    },
+    "decreasing": {
+      "feature": "age_hours",
+      "value": {
+        "age_hours": 96.0
+      },
+      "direction": "decreases",
+      "contribution": -0.39051002264022827,
+      "unit": "log_odds",
+      "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-awaiting-handoff",
+      "description": "Order age is 96 hours at cutoff."
+    },
+    "remainder": 0.7556775355478749
+  },
+  {
+    "status": "available",
+    "version": {
+      "run_id": "synthetic",
+      "source": "invented",
+      "feature_hash": "synthetic",
+      "schema": "fe5d3495509d7b0e0175d1b90b893fcc1919905ef330f2a80e1be538eca1c1ef",
+      "model_sha256": "8623eab721cad51e1e60c407ffa526f514b45de3c8bd19a40c26ac6a2a67934f",
+      "format": "tree-v1"
+    },
+    "cutoff": "2018-04-02T09:00:00",
+    "order_id": "demo-in-transit",
+    "deadline": "2018-04-13T00:00:00",
+    "score": 0.026250455528497696,
+    "base_value": -2.3574228286743164,
+    "margin": -3.6134707927703857,
+    "unit": "log_odds",
+    "calibrated": false,
+    "factors": [
+      {
+        "feature": "age_hours",
+        "value": {
+          "age_hours": 72.0
+        },
+        "direction": "decreases",
+        "contribution": -0.6188371181488037,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+        "description": "Order age is 72 hours at cutoff."
+      },
+      {
+        "feature": "seller_history",
+        "value": {
+          "seller_n": 120.0,
+          "seller_rate_delta": -0.04
+        },
+        "direction": "decreases",
+        "contribution": -0.5304495692253113,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+        "description": "Seller history has 120 observable deliveries. Selected seller late share minus market late share is -0.04 (fraction). This association does not establish seller responsibility."
+      },
+      {
+        "feature": "handoff",
+        "value": {
+          "handed_off": 1.0,
+          "hours_since_handoff": 48.0
+        },
+        "direction": "decreases",
+        "contribution": -0.1487160213291645,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+        "description": "Carrier handoff is recorded by cutoff. Elapsed time is 48 hours (zero means observed at cutoff)."
+      },
+      {
+        "feature": "remaining_hours",
+        "value": {
+          "remaining_hours": 255.0
+        },
+        "direction": "increases",
+        "contribution": 0.08061762899160385,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+        "description": "Time to the exclusive promised deadline is 255 hours at cutoff."
+      },
+      {
+        "feature": "approval",
+        "value": {
+          "approved": 1.0,
+          "hours_since_approval": 70.0
+        },
+        "direction": "decreases",
+        "contribution": -0.0414054956054315,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+        "description": "Approval is recorded by cutoff. Elapsed time is 70 hours (zero means observed at cutoff)."
+      },
+      {
+        "feature": "seller_count",
+        "value": {
+          "seller_count": 1.0
+        },
+        "direction": "increases",
+        "contribution": 0.0027425377629697323,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+        "description": "The order has 1 linked sellers. This count does not identify responsibility."
+      },
+      {
+        "feature": "ambiguous",
+        "value": {
+          "ambiguous": 0.0
+        },
+        "direction": "neutral",
+        "contribution": 0.0,
+        "unit": "log_odds",
+        "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+        "description": "The snapshot does not flag milestone ambiguity."
+      }
+    ],
+    "increasing": {
+      "feature": "remaining_hours",
+      "value": {
+        "remaining_hours": 255.0
+      },
+      "direction": "increases",
+      "contribution": 0.08061762899160385,
+      "unit": "log_odds",
+      "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+      "description": "Time to the exclusive promised deadline is 255 hours at cutoff."
+    },
+    "decreasing": {
+      "feature": "age_hours",
+      "value": {
+        "age_hours": 72.0
+      },
+      "direction": "decreases",
+      "contribution": -0.6188371181488037,
+      "unit": "log_odds",
+      "evidence_ref": "synthetic/2018-04-02T09%3A00%3A00/demo-in-transit",
+      "description": "Order age is 72 hours at cutoff."
+    },
+    "remainder": -0.7178285483969375
+  }
+]

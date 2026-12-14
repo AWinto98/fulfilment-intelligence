@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 434" width="960" height="434" role="img" aria-labelledby="title desc">
+<title id="title">How seven factors move two synthetic scores</title>
+<desc id="desc">A short time to deadline adds 2.927 log odds to the first score. Order age and seller history reduce the second score by 0.619 and 0.530 log odds respectively.</desc>
+<rect width="960" height="434" fill="#f7f9fc" rx="16"/>
+<g font-family="Arial, sans-serif" fill="#182e42">
+<text x="28" y="38" font-size="23" font-weight="bold">How the model scored two synthetic orders</text>
+<text x="28" y="65" font-size="15">Signed contributions in log-odds</text>
+<text x="444" y="65" font-size="15" fill="#086855">← Lowers score</text>
+<text x="588" y="65" font-size="15" fill="#a34518">Raises score →</text>
+<text x="28" y="143" font-size="16">Time to deadline</text><path d="M190 156H930" stroke="#dae2ec"/>
+<text x="28" y="180" font-size="16">Order age</text><path d="M190 193H930" stroke="#dae2ec"/>
+<text x="28" y="217" font-size="16">Carrier handoff</text><path d="M190 230H930" stroke="#dae2ec"/>
+<text x="28" y="254" font-size="16">Seller history</text><path d="M190 267H930" stroke="#dae2ec"/>
+<text x="28" y="291" font-size="16">Approval</text><path d="M190 304H930" stroke="#dae2ec"/>
+<text x="28" y="328" font-size="16">Seller count</text><path d="M190 341H930" stroke="#dae2ec"/>
+<text x="28" y="365" font-size="16">Ambiguous events</text><path d="M190 378H930" stroke="#dae2ec"/>
+<text x="213" y="103" font-size="18" font-weight="bold">Awaiting handoff · score 0.718</text><path d="M264 117V378" stroke="#9fb1c4" stroke-width="1.5"/>
+<rect x="264.000" y="130" width="199.030" height="16" rx="2" fill="#a34518"/><text x="522" y="143" text-anchor="end" font-size="15" fill="#a34518">+2.927</text>
+<rect x="237.445" y="167" width="26.555" height="16" rx="2" fill="#086855"/><text x="522" y="180" text-anchor="end" font-size="15" fill="#086855">-0.391</text>
+<rect x="264.000" y="204" width="44.675" height="16" rx="2" fill="#a34518"/><text x="522" y="217" text-anchor="end" font-size="15" fill="#a34518">+0.657</text>
+<rect x="264.000" y="241" width="6.224" height="16" rx="2" fill="#a34518"/><text x="522" y="254" text-anchor="end" font-size="15" fill="#a34518">+0.092</text>
+<rect x="264.000" y="278" width="0.401" height="16" rx="2" fill="#a34518"/><text x="522" y="291" text-anchor="end" font-size="15" fill="#a34518">+0.006</text>
+<rect x="264.000" y="315" width="0.085" height="16" rx="2" fill="#a34518"/><text x="522" y="328" text-anchor="end" font-size="15" fill="#a34518">+0.001</text>
+<rect x="264.000" y="352" width="0.000" height="16" rx="2" fill="#576778"/><text x="522" y="365" text-anchor="end" font-size="15" fill="#576778">0.000</text>
+<text x="595" y="103" font-size="18" font-weight="bold">In transit · score 0.026</text><path d="M646 117V378" stroke="#9fb1c4" stroke-width="1.5"/>
+<rect x="646.000" y="130" width="5.482" height="16" rx="2" fill="#a34518"/><text x="904" y="143" text-anchor="end" font-size="15" fill="#a34518">+0.081</text>
+<rect x="603.919" y="167" width="42.081" height="16" rx="2" fill="#086855"/><text x="904" y="180" text-anchor="end" font-size="15" fill="#086855">-0.619</text>
+<rect x="635.887" y="204" width="10.113" height="16" rx="2" fill="#086855"/><text x="904" y="217" text-anchor="end" font-size="15" fill="#086855">-0.149</text>
+<rect x="609.929" y="241" width="36.071" height="16" rx="2" fill="#086855"/><text x="904" y="254" text-anchor="end" font-size="15" fill="#086855">-0.530</text>
+<rect x="643.184" y="278" width="2.816" height="16" rx="2" fill="#086855"/><text x="904" y="291" text-anchor="end" font-size="15" fill="#086855">-0.041</text>
+<rect x="646.000" y="315" width="0.186" height="16" rx="2" fill="#a34518"/><text x="904" y="328" text-anchor="end" font-size="15" fill="#a34518">+0.003</text>
+<rect x="646.000" y="352" width="0.000" height="16" rx="2" fill="#576778"/><text x="904" y="365" text-anchor="end" font-size="15" fill="#576778">0.000</text>
+<text x="28" y="410" font-size="14">Both scores start at −2.357 log-odds. Add the contributions, then apply the sigmoid function.</text></g></svg>

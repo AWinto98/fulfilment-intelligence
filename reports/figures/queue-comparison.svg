@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="334" viewBox="0 0 900 334" role="img" aria-labelledby="title desc">
+<title id="title">Deadline-first found more late orders. Milestones gave earlier notice.</title>
+<desc id="desc">From April 2 through July 1, 2018, at 100 slots per day, deadline-first flagged 1640 late orders versus 405. Among the 402 shared late orders, median notice was 39 versus 183 hours.</desc>
+<rect width="900" height="334" rx="16" fill="#f3f6f8"/>
+<g font-family="Arial, sans-serif" fill="#142b40">
+<text x="30" y="38" font-size="23" font-weight="bold">How should operations use 100 daily investigations?</text>
+<text x="30" y="65" font-size="15">2 April – 1 July 2018   /   91 mornings   /   9,100 slots per strategy</text>
+<path d="M30 84H870 M450 103V264 M30 276H870" stroke="#c1cfd7"/>
+<g font-size="17" font-weight="bold">
+<text x="30" y="114">Distinct late orders flagged</text>
+<text x="475" y="114">Median notice on 402 shared late orders</text>
+</g>
+<g font-size="15">
+<text x="30" y="146">Deadline-first</text><text x="475" y="146">Deadline-first</text>
+<text x="30" y="215">Milestones</text><text x="475" y="215">Milestones</text>
+</g>
+<g fill="#23558a"><rect x="30" y="155" width="310" height="25" rx="3"/><rect x="475" y="155" width="66.1" height="25" rx="3"/></g>
+<g fill="#08796f"><rect x="30" y="224" width="76.55" height="25" rx="3"/><rect x="475" y="224" width="310" height="25" rx="3"/></g>
+<g font-size="17" font-weight="bold">
+<text x="350" y="174">1,640</text><text x="117" y="243">405</text>
+<text x="551" y="174">39 h</text><text x="795" y="243">183 h</text>
+</g>
+<text x="30" y="307" font-size="15">The median difference measured order by order was 120 hours earlier with milestones.</text>
+</g></svg>

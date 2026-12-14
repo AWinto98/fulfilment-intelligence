@@ -1,0 +1,2 @@
+order_id,customer_id,order_status,order_purchase_timestamp,order_approved_at,order_delivered_carrier_date,order_delivered_customer_date,order_estimated_delivery_date
+bad_order,customer_bad,shipped,2017-01-02 10:00:00,2017-01-02 10:30:00,2017-01-03 08:00:00

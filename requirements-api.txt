@@ -1,0 +1,5 @@
+# Explicit API runtime pins, already present in the frozen root uv.lock.
+fastapi==0.168.0
+pydantic==2.14.4
+uvicorn==0.56.0
+psycopg[binary]==3.3.10

@@ -1,0 +1,5 @@
+cutoff,rank,order_id,deadline,milestone,score,reason,action
+2017-01-05 09:00:00,1,order_single_a,2017-01-13 00:00:00,Approved,2,2 points: approved at least 48 hours ago with no recorded handoff; Approved with no recorded carrier handoff; seller follow-up,Approved with no recorded carrier handoff; seller follow-up
+2017-01-05 09:00:00,2,order_multi,2017-01-11 00:00:00,Carrier handoff,1,1 point: order age at least 72 hours; Multiple sellers with order-level milestones; manual review,Multiple sellers with order-level milestones; manual review
+2017-01-05 09:00:00,3,order_single_b,2017-01-15 00:00:00,Carrier handoff,0,No milestone points; ordered by deadline and order ID; Recorded carrier handoff; carrier follow-up,Recorded carrier handoff; carrier follow-up
+2017-01-05 09:00:00,4,order_cancelled,2017-01-16 00:00:00,Purchased,0,No milestone points; ordered by deadline and order ID; Missing seller association; manual review,Missing seller association; manual review

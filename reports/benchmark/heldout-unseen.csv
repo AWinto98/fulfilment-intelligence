@@ -1,0 +1,9 @@
+strategy,policy,unique_late,late_slots,unknown_slots,repeats,used,median_hours,shared,earlier,later,paired_median_hours
+deadline_first,daily,589,1563,722,2457,4259,39.0,589,0,0,0.0
+deadline_first,once,601,601,251,0,5097,111.0,589,568,0,72.0
+milestone_rule,daily,303,1258,641,3478,4823,87.0,295,176,58,24.0
+milestone_rule,once,552,552,229,0,5092,111.0,541,339,112,48.0
+base,daily,504,1683,1143,2663,3811,63.0,496,187,151,0.0
+base,once,601,601,264,0,4961,135.0,589,545,18,72.0
+combined,daily,296,1438,916,2988,3956,87.0,288,162,70,24.0
+combined,once,552,552,258,0,5048,111.0,541,345,112,48.0
