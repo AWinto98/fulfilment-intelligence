@@ -16,6 +16,8 @@ This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https:
 
 **Phase 7** adds [cited morning briefings and order recommendations](docs/briefings.md). Run the offline demo to review a synthetic morning, an order and a provider fallback. Every action requires human review.
 
+**Phase 8** adds [read-only investigations](docs/investigations.md) with eight tools, expiring follow-ups and optional local Langfuse traces. Replay three synthetic conversations with `PYTHONPATH=src .venv/bin/python scripts/check_investigations.py`.
+
 ## Try the synthetic batch
 
 From the repository root, use Python 3.9+ with the standard library.

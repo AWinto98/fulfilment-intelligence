@@ -1,5 +1,6 @@
 """Request-scoped investigation metadata and optional loopback OTLP export."""
-from base64 import b64encode
+from concurrent.futures import ThreadPoolExecutor
+from threading import BoundedSemaphore
 from dataclasses import dataclass
 from http.client import HTTPConnection
 import os
@@ -27,6 +28,8 @@ _FINAL_STATUSES = frozenset({"ok", "partial", "clarify"})
 _MAX_EVENTS = 63
 _OTLP_PATH = "/api/public/otel/v1/traces"
 _SOCKET_TIMEOUT = 0.05
+_EXPORT = ThreadPoolExecutor(max_workers=1, thread_name_prefix="local-trace")
+_SLOT = BoundedSemaphore(1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,7 +56,8 @@ def _count(value: int | None) -> int | None:
 
 
 class Trace:
-    def __init__(self, request_id: str):
+    def __init__(self, request_id: str, *, deadline: float | None = None):
+        self._deadline = deadline
         self._enabled = os.getenv("FULFILMENT_TRACE") != "off"
         self._events: list[Event] = []
         self._finished = False
@@ -104,20 +108,29 @@ class Trace:
         self._events.append(root)
         try:
             endpoint = _endpoint()
-            if endpoint:
-                host, port, authorization = endpoint
-                body = _encode(self._request_id, root, self._events[:-1])
-                _post(host, port, authorization, body)
+            if endpoint and _SLOT.acquire(blocking=False):
+                try:
+                    future = _EXPORT.submit(_export, endpoint, self._request_id, root, self._events[:-1])
+                except Exception:
+                    _SLOT.release()
+                    raise
+                future.add_done_callback(lambda _: _SLOT.release())
+                remaining = self._deadline - time.monotonic() if self._deadline is not None else 1
+                future.result(timeout=max(0, min(remaining, 0.1)))
         except Exception:
             # An optional dependency, configuration or transport failure cannot affect a response.
             return
 
 
-def _endpoint() -> tuple[str, int, str] | None:
+def _export(endpoint, request_id, root, children):
+    _post(*endpoint, _encode(request_id, root, children))
+
+
+def _endpoint() -> tuple[str, int, dict[str, str]] | None:
     origin = os.getenv("FULFILMENT_LANGFUSE_URL")
-    public = os.getenv("FULFILMENT_LANGFUSE_PUBLIC_KEY")
+    project = os.getenv("FULFILMENT_LANGFUSE_PROJECT_ID")
     secret = os.getenv("FULFILMENT_LANGFUSE_SECRET_KEY")
-    if not origin or not public or not secret:
+    if not origin or not project or not secret:
         return None
     url = urlsplit(origin)
     if (
@@ -127,7 +140,7 @@ def _endpoint() -> tuple[str, int, str] | None:
     ):
         return None
     host = "127.0.0.1" if url.hostname == "localhost" else url.hostname
-    return host, url.port or 80, "Basic " + b64encode(f"{public}:{secret}".encode()).decode("ascii")
+    return host, url.port or 80, {"Authorization": "Bearer " + secret, "langfuse-project-id": project}
 
 
 def _encode(request_id: str, root: Event, children: list[Event]) -> bytes:
@@ -160,11 +173,11 @@ def _encode(request_id: str, root: Event, children: list[Event]) -> bytes:
     return request.SerializeToString()
 
 
-def _post(host: str, port: int, authorization: str, body: bytes) -> None:
+def _post(host: str, port: int, authorization: dict[str, str], body: bytes) -> None:
     connection = HTTPConnection(host, port, timeout=_SOCKET_TIMEOUT)
     try:
         connection.request("POST", _OTLP_PATH, body=body, headers={
-            "Authorization": authorization,
+            **authorization,
             "Content-Type": "application/x-protobuf",
             "x-langfuse-ingestion-version": "4",
         })

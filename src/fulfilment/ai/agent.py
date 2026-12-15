@@ -1,4 +1,5 @@
 """Evidence-only investigation loop. Providers propose calls and order result bundles."""
+from copy import copy
 import json
 from time import monotonic
 from typing import Annotated, Literal
@@ -89,15 +90,30 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
     if (not isinstance(question, str) or not question.strip() or len(question) > 500
             or type(seconds) not in (int, float) or not 0 < seconds <= 30):
         raise ValueError("Invalid investigation request")
+    if provider.source != "fake":
+        raise ValueError("Investigations require an offline provider")
     deadline = monotonic() + seconds
     request_id = uuid4().hex
-    trace = Trace(request_id)
+    trace = Trace(request_id, deadline=deadline)
+    tools = copy(tools)
+    tools.sellers = dict(tools.sellers)
+    tools.allowed = frozenset(tools.allowed)
     q = tools.selection
     bundles, calls, seen, missing = {}, [], set(), []
+    if ((order is not None and (seller is not None or follow_up == "seller"))
+            or (seller is not None and follow_up == "order")):
+        if session is not None:
+            session.resolve(tools)  # Apply scope changes even to ambiguous requests.
+        return _answer(trace, request_id, q, {}, [], 0, "clarify", ["Choose one subject per investigation."])
     try:
         subject = (session or Session()).resolve(tools, order=order, seller=seller, follow_up=follow_up)
     except Clarify:
         return _answer(trace, request_id, q, {}, [], 0, "clarify", ["Select an order or seller in this scope."])
+    # A seller selection cannot authorise an arbitrary order, even at a valid rank.
+    if "seller" in subject:
+        tools.allowed &= {"get_seller_performance", "compare_time_periods"}
+    if "order" in subject:
+        tools.allowed &= {"get_order_details", "get_risk_explanation", "draft_escalation"}
     envelope = dict(subject=subject, question=question, cutoff=q.cutoff.isoformat(), strategy=q.strategy,
                     capacity=q.capacity, sellers=sorted(tools.sellers),
                     tools={name: REGISTRY[name].model_json_schema() for name in sorted(tools.allowed)})
@@ -124,7 +140,10 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
             started = monotonic()
             if len(reply.text.encode()) > 4096 or (reply.output_tokens or 0) > 512:
                 raise ValueError
-            turn = TURN.validate_python(json.loads(reply.text, object_pairs_hook=_unique_keys), strict=True)
+            parsed = json.loads(reply.text, object_pairs_hook=_unique_keys)
+            turn = TURN.validate_python(parsed, strict=True)
+            if isinstance(turn, Question) and parsed["clarify"] is not True:
+                raise ValueError
         except TimeoutError:
             trace.record("model", "turn", started, status="timeout")
             missing.append("Investigation timed out.")

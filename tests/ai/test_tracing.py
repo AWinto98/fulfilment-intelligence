@@ -1,4 +1,3 @@
-from base64 import b64decode
 import time
 
 import pytest
@@ -13,14 +12,14 @@ REQUEST_ID = "0123456789abcdef0123456789abcdef"
 def clean_environment(monkeypatch):
     for key in (
         "FULFILMENT_TRACE", "FULFILMENT_LANGFUSE_URL",
-        "FULFILMENT_LANGFUSE_PUBLIC_KEY", "FULFILMENT_LANGFUSE_SECRET_KEY",
+        "FULFILMENT_LANGFUSE_PROJECT_ID", "FULFILMENT_LANGFUSE_SECRET_KEY",
     ):
         monkeypatch.delenv(key, raising=False)
 
 
 def configure(monkeypatch, url="http://localhost:3000"):
     monkeypatch.setenv("FULFILMENT_LANGFUSE_URL", url)
-    monkeypatch.setenv("FULFILMENT_LANGFUSE_PUBLIC_KEY", "synthetic-public-key")
+    monkeypatch.setenv("FULFILMENT_LANGFUSE_PROJECT_ID", "synthetic-project")
     monkeypatch.setenv("FULFILMENT_LANGFUSE_SECRET_KEY", "synthetic-secret-key")
 
 
@@ -113,9 +112,8 @@ def test_redacted_otlp_wire_payload(monkeypatch):
             assert (method, path) == ("POST", "/api/public/otel/v1/traces")
             assert headers["Content-Type"] == "application/x-protobuf"
             assert headers["x-langfuse-ingestion-version"] == "4"
-            auth_scheme, auth_payload = headers["Authorization"].split()
-            assert auth_scheme == "Basic"
-            assert b64decode(auth_payload) == b"synthetic-public-key:synthetic-secret-key"
+            assert headers["Authorization"] == "Bearer synthetic-secret-key"
+            assert headers["langfuse-project-id"] == "synthetic-project"
             self.body = body
 
         def recv(self, size):
@@ -202,3 +200,18 @@ def test_investigation_trace_is_private_and_survives_collector_failure(tmp_path,
     assert all(span.trace_id.hex() == result.request_id for span in spans)
     for secret in ("PRIVATE_SEED", "order-001", "seller-b", "demo", result.findings[0].text):
         assert secret.encode() not in wire
+
+
+def test_export_wait_respects_remaining_budget(monkeypatch):
+    from threading import Event
+
+    release = Event()
+    configure(monkeypatch)
+    monkeypatch.setattr(tracing, "_post", lambda *args: release.wait(2))
+    start = time.monotonic()
+    trace = tracing.Trace(REQUEST_ID, deadline=start + .01)
+    try:
+        trace.finish("ok")
+        assert time.monotonic() - start < .09
+    finally:
+        release.set()

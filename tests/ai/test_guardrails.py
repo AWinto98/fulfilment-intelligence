@@ -85,3 +85,44 @@ def test_bad_reply(tools, reply):
 
     answer = investigate(tools, Invalid([]), "Inspect")
     assert answer.status == "partial" and not answer.calls
+
+
+def test_scope_snapshot_before_provider_turn(tools):
+    class Switch(Replay):
+        def complete(self, *args, **kwargs):
+            tools.selection = tools.selection.model_copy(update={"strategy": "milestone"})
+            tools.allowed = frozenset()
+            return super().complete(*args, **kwargs)
+
+    provider = Switch([request("get_order_details", order="O1"), {"cite": ["T1"]}])
+    result = investigate(tools, provider, "Inspect O1")
+    assert result.status == "ok" and result.selection.strategy == "deadline"
+    assert "deadline strategy" in result.findings[1].text
+
+
+def test_seller_scope_cannot_draft_unrelated_order(tools):
+    tools.sellers = {"S1": "seller-a"}
+    provider = Replay([request("draft_escalation", orders=["O1"]), {"cite": ["T1"]}])
+    result = investigate(tools, provider, "Inspect S1", seller="S1")
+    assert result.status == "partial" and not result.draft and not result.calls
+    assert investigate(tools, Replay([]), "Inspect", seller="S1", order="O1").status == "clarify"
+
+
+def test_no_external_provider_or_coerced_clarification(tools):
+    from fulfilment.ai.provider import OpenAIProvider
+
+    with pytest.raises(ValueError, match="offline"):
+        investigate(tools, OpenAIProvider(model="unused", api_key=""), "PRIVATE")
+    assert investigate(tools, Replay([{"clarify": 1}]), "Test").status == "partial"
+
+
+def test_ambiguous_request_still_clears_previous_scope(tools):
+    from fulfilment.ai.memory import Session
+
+    session = Session()
+    session.resolve(tools, order="O1")
+    other = Tools(tools.service, tools.selection.model_copy(update={"strategy": "milestone"}))
+    answer = investigate(other, Replay([]), "Mixed", session=session, order="O2", seller="S1")
+    assert answer.status == "clarify"
+    answer = investigate(tools, Replay([]), "Follow up", session=session, follow_up="order")
+    assert answer.status == "clarify" and answer.rounds == 0
