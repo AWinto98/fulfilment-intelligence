@@ -53,7 +53,7 @@ export PYTHONPATH="$PWD/src"
 | Lexical | 8/13 | 8/13 | 12/12 |
 | Offline vector | 13/13 | 13/13 | 12/12 |
 
-For example, “Still awaiting pickup” reaches dispatch through a hand-written synonym. The extra coverage reflects those mappings. These are development results on three simultaneously active sections. There is no independent estimate of performance on unseen questions or a learned embedding model. Top-three coverage here measures mostly whether the right section clears the threshold. Keep both modes for later evaluation with fresh questions, distractors and no-match cases.
+For example, “Still awaiting pickup” reaches dispatch through a hand-written synonym. The extra coverage reflects those mappings. These are development results on three simultaneously active sections. There is no independent estimate of performance on unseen questions or a learned embedding model. Top-three coverage here measures mostly whether the right section clears the threshold. The [Phase 9.5 comparison](../reports/policy-benchmark.md) tests both modes against learned vectors on a separate question set.
 
 The agent builds a tiny in-memory index for each lookup. Set `Tools(..., policy_mode="lexical")` or use the default `"vector"`. Both modes index headings and full passages, filter corpus and dates before ranking and exclude common out-of-scope commercial questions. Lexical search compares weighted terms and phrases. The offline test model `offline-policy-hash-v2` uses 512 normalized dimensions with four dedicated milestone features and signed hashing. Vector queries require a milestone feature. Domain vocabulary is limited and ambiguous language can still produce misses or false matches.
 

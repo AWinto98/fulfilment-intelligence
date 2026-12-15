@@ -20,6 +20,8 @@ This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https:
 
 **Phase 9** adds [fictional policy lookup and citations](docs/retrieval.md) to investigations. Compare keyword and offline vector search with `PYTHONPATH=src .venv/bin/python scripts/check_retrieval.py`.
 
+**Phase 9.5** compares [keyword, hashed, dense and local graph retrieval](reports/policy-benchmark.md). On 24 policy questions the graph and dense rankings matched. Run the offline replay with `PYTHONPATH=src .venv/bin/python scripts/compare_policies.py`.
+
 ## Try the synthetic batch
 
 From the repository root, use Python 3.9+ with the standard library.
