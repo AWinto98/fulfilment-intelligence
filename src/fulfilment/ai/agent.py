@@ -12,6 +12,7 @@ from .evidence import Fact
 from .memory import Clarify, Session
 from .provider import Provider, Reply
 from .tools import REGISTRY, Tools
+from .tracing import Event, Trace
 
 VERSION = "investigation-v1"
 RULES = """Investigate the question using only listed read-only tools and bound aliases.
@@ -53,6 +54,7 @@ class Answer(Contract):
     rounds: int
     human_review_required: Literal[True] = True
     draft: bool
+    events: tuple[Event, ...]
 
 
 class Replay:
@@ -66,13 +68,17 @@ class Replay:
         return Reply(json.dumps(next(self.turns)))
 
 
-def _answer(request_id, selection, bundles, calls, rounds, status, missing, order=None):
+def _answer(trace, request_id, selection, bundles, calls, rounds, status, missing, order=None):
+    started = monotonic()
     facts, limitations = [], list(missing)
     for key in order or bundles:
         result = bundles[key]
         facts.extend(Fact(id=f"{key}.{fact.id}", text=fact.text) for fact in result.facts)
         limitations.extend(result.limitations)
-    return Answer(request_id=request_id, selection=selection, status=status, findings=facts,
+    trace.record("validation", "answer", started, count=len(facts),
+                 status="invalid" if status == "partial" else "ok")
+    trace.finish(status)
+    return Answer(events=trace.events, request_id=request_id, selection=selection, status=status, findings=facts,
                   limitations=list(dict.fromkeys(limitations)), calls=calls, rounds=rounds,
                   draft=any(r.draft for r in bundles.values()))
 
@@ -85,12 +91,13 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
         raise ValueError("Invalid investigation request")
     deadline = monotonic() + seconds
     request_id = uuid4().hex
+    trace = Trace(request_id)
     q = tools.selection
     bundles, calls, seen, missing = {}, [], set(), []
     try:
         subject = (session or Session()).resolve(tools, order=order, seller=seller, follow_up=follow_up)
     except Clarify:
-        return _answer(request_id, q, {}, [], 0, "clarify", ["Select an order or seller in this scope."])
+        return _answer(trace, request_id, q, {}, [], 0, "clarify", ["Select an order or seller in this scope."])
     envelope = dict(subject=subject, question=question, cutoff=q.cutoff.isoformat(), strategy=q.strategy,
                     capacity=q.capacity, sellers=sorted(tools.sellers),
                     tools={name: REGISTRY[name].model_json_schema() for name in sorted(tools.allowed)})
@@ -99,27 +106,35 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
         envelope["results"] = {k: v.model_dump() for k, v in bundles.items()}
         envelope["remaining_calls"] = 6 - len(calls)
         envelope["remaining_rounds"] = 4 - rounds
+        started = monotonic()
         try:
             remaining = deadline - monotonic()
             if remaining <= 0:
                 raise TimeoutError
             data = json.dumps(envelope)
             if len(data) > 32768:
+                trace.record("validation", "proposal", started, status="budget")
                 missing.append("Context budget exceeded.")
                 break
             reply = _complete(provider, RULES, data, remaining, 512)
             if monotonic() >= deadline:
                 raise TimeoutError
+            trace.record("model", "turn", started, count=rounds,
+                         input_tokens=reply.input_tokens, output_tokens=reply.output_tokens)
+            started = monotonic()
             if len(reply.text.encode()) > 4096 or (reply.output_tokens or 0) > 512:
                 raise ValueError
             turn = TURN.validate_python(json.loads(reply.text, object_pairs_hook=_unique_keys), strict=True)
         except TimeoutError:
+            trace.record("model", "turn", started, status="timeout")
             missing.append("Investigation timed out.")
             break
         except (ValueError, RecursionError):
+            trace.record("validation", "proposal", started, status="invalid")
             missing.append("Invalid proposal. Further evidence unavailable.")
             break
         except Exception:
+            trace.record("model", "turn", started, status="unavailable")
             missing.append("Provider unavailable. Investigation incomplete.")
             break
         if isinstance(turn, Question):
@@ -134,34 +149,45 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
                 status = "partial" if missing else "ok"
             break
         if len(calls) + len(turn.calls) > 6:
+            trace.record("validation", "proposal", started, status="budget")
             missing.append("Tool call budget exceeded.")
             break
         for call in turn.calls:
+            started = monotonic()
             try:
                 args = tools.parse(call.name, call.arguments)
-            except (ValueError, PermissionError):
+            except (ValueError, PermissionError) as exc:
+                trace.record("validation", "proposal", started,
+                             status="denied" if isinstance(exc, PermissionError) else "invalid")
                 missing.append("Tool unavailable or arguments invalid.")
                 break
             if any(field in call.arguments and call.arguments[field] != value
                    for field, value in subject.items()) or (
                     "order" in subject and "orders" in call.arguments
                     and call.arguments["orders"] != [subject["order"]]):
+                trace.record("validation", "proposal", started, status="denied")
                 missing.append("Requested subject differs from the selection.")
                 break
             key = (call.name, args.model_dump_json())
             if key in seen:
+                trace.record("validation", "proposal", started, status="duplicate")
                 missing.append("Repeated request stopped.")
                 break
+            trace.record("validation", "proposal", started)
+            started = monotonic()
             seen.add(key)
             calls.append(call.name)
             try:
                 result = bounded_call(deadline - monotonic(), tools.execute, call.name, call.arguments)
             except TimeoutError:
+                trace.record("tool", call.name, started, status="timeout")
                 missing.append(f"{call.name} timed out. Evidence unavailable.")
                 break
             except Exception:
+                trace.record("tool", call.name, started, status="unavailable")
                 missing.append(f"{call.name} unavailable.")
                 break
+            trace.record("tool", call.name, started, status=result.status, count=len(result.facts))
             bundles[f"T{len(calls)}"] = result
             if result.status != "ok":
                 missing.append(f"{call.name} evidence incomplete ({result.status}).")
@@ -172,4 +198,4 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
             break
     else:
         missing.append("Model round budget exhausted. Showing verified results only.")
-    return _answer(request_id, q, bundles, calls, rounds, status, missing, citations)
+    return _answer(trace, request_id, q, bundles, calls, rounds, status, missing, citations)
