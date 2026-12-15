@@ -58,3 +58,19 @@ def test_round_limit(tools):
     turns = [{"calls": [call("simulate_capacity", capacity=i)]} for i in range(1, 5)]
     result = investigate(tools, Replay(turns), "Test")
     assert result.rounds == len(result.calls) == 3 and result.status == "partial"
+
+
+def test_follow_up_subject_binding(tools):
+    from fulfilment.ai.memory import Session
+
+    session = Session()
+    question = "What about that order?"
+    clarify = investigate(tools, Replay([]), question, session=session, follow_up="order")
+    assert clarify.status == "clarify" and clarify.rounds == 0
+    turns = [{"calls": [call("get_order_details", order="O1")]}, {"cite": ["T1"]}]
+    assert investigate(tools, Replay(turns), question, session=session, order="O1").status == "ok"
+    result = investigate(tools, Replay(turns), question, session=session, follow_up="order")
+    assert result.status == "ok" and result.findings[0].id.startswith("T1.O1.")
+    wrong = Replay([{"calls": [call("get_order_details", order="O2")]}])
+    result = investigate(tools, wrong, question, session=session, follow_up="order")
+    assert result.status == "partial" and result.calls == []

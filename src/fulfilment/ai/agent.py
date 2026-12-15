@@ -9,6 +9,7 @@ from pydantic import Field, TypeAdapter
 from fulfilment.api.contracts import Contract, Selection
 from .briefing import _complete, _unique_keys
 from .evidence import Fact
+from .memory import Clarify, Session
 from .provider import Provider, Reply
 from .tools import REGISTRY, Tools
 
@@ -76,17 +77,23 @@ def _answer(request_id, selection, bundles, calls, rounds, status, missing, orde
                   draft=any(r.draft for r in bundles.values()))
 
 
-def investigate(tools: Tools, provider: Provider, question: str, *, seconds: float = 10) -> Answer:
+def investigate(tools: Tools, provider: Provider, question: str, *, seconds: float = 10,
+                session: Session | None = None, order: str | None = None, seller: str | None = None,
+                follow_up: Literal["order", "seller"] | None = None) -> Answer:
     if not isinstance(question, str) or not question.strip() or len(question) > 500 or not 0 < seconds <= 30:
         raise ValueError("Invalid investigation request")
     deadline = monotonic() + seconds
     request_id = uuid4().hex
     q = tools.selection
     bundles, calls, seen, missing = {}, [], set(), []
-    envelope = dict(question=question, cutoff=q.cutoff.isoformat(), strategy=q.strategy,
+    try:
+        subject = (session or Session()).resolve(tools, order=order, seller=seller, follow_up=follow_up)
+    except Clarify:
+        return _answer(request_id, q, {}, [], 0, "clarify", ["Select an order or seller in this scope."])
+    envelope = dict(subject=subject, question=question, cutoff=q.cutoff.isoformat(), strategy=q.strategy,
                     capacity=q.capacity, sellers=sorted(tools.sellers),
                     tools={name: REGISTRY[name].model_json_schema() for name in sorted(tools.allowed)})
-    status, order = "partial", None
+    status, citations = "partial", None
     for rounds in range(1, 4):
         envelope["results"] = {k: v.model_dump() for k, v in bundles.items()}
         envelope["remaining_calls"] = 6 - len(calls)
@@ -118,7 +125,7 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
             if not bundles or len(turn.cite) != len(bundles) or set(turn.cite) != bundles.keys():
                 missing.append("Invalid evidence citations. Showing verified results only.")
             else:
-                order = turn.cite
+                citations = turn.cite
                 status = "partial" if missing else "ok"
             break
         if len(calls) + len(turn.calls) > 6:
@@ -129,6 +136,12 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
                 args = tools.parse(call.name, call.arguments)
             except (ValueError, PermissionError):
                 missing.append("Tool unavailable or arguments invalid.")
+                break
+            if any(field in call.arguments and call.arguments[field] != value
+                   for field, value in subject.items()) or (
+                    "order" in subject and "orders" in call.arguments
+                    and call.arguments["orders"] != [subject["order"]]):
+                missing.append("Requested subject differs from the selection.")
                 break
             key = (call.name, args.model_dump_json())
             if key in seen:
@@ -147,4 +160,4 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
             break
     else:
         missing.append("Model round budget exhausted. Showing verified results only.")
-    return _answer(request_id, q, bundles, calls, rounds, status, missing, order)
+    return _answer(request_id, q, bundles, calls, rounds, status, missing, citations)
