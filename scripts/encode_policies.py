@@ -11,6 +11,7 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 from fulfilment.retrieval.corpus import load_sections
+from fulfilment.retrieval.transitions import transitions, question
 from fulfilment.retrieval.comparison import Replay, answer, calibrate, cases as benchmark_cases
 
 REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
@@ -47,7 +48,8 @@ def main():
     root = Path("tests/fixtures")
     dev = json.loads((root / "policy_queries.json").read_text())
     cases = json.loads((root / "policy_benchmark.json").read_text())
-    queries = sorted({q for _, q, _ in dev} | {c["question"] for c in cases})
+    extra = {question(c["age"], c["left"]) for c in transitions()}
+    queries = sorted({q for _, q, _ in dev} | {c["question"] for c in cases} | extra)
     sections = load_sections()
     documents = [f"{s.heading}\n{s.text}" for s in sections]
     encode("warmup")

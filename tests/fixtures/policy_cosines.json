@@ -219,6 +219,36 @@
       0.514384,
       0.524333
     ],
+    "One seller, clear milestones, approval 100 hours ago, no recorded handoff, 96 hours left. Does the seller dispatch check apply? If so, assuming an immediate carrier scan, how many hours until the in-transit update window opens?": [
+      0.744111,
+      0.745006,
+      0.725579,
+      0.399437
+    ],
+    "One seller, clear milestones, approval 72 hours ago, no recorded handoff, 48 hours left. Does the seller dispatch check apply? If so, assuming an immediate carrier scan, how many hours until the in-transit update window opens?": [
+      0.741284,
+      0.744986,
+      0.73505,
+      0.403763
+    ],
+    "One seller, clear milestones, approval 73 hours ago, no recorded handoff, 48 hours left. Does the seller dispatch check apply? If so, assuming an immediate carrier scan, how many hours until the in-transit update window opens?": [
+      0.749395,
+      0.752376,
+      0.731838,
+      0.404553
+    ],
+    "One seller, clear milestones, approval 80 hours ago, no recorded handoff, 60 hours left. Does the seller dispatch check apply? If so, assuming an immediate carrier scan, how many hours until the in-transit update window opens?": [
+      0.726733,
+      0.72907,
+      0.731857,
+      0.382377
+    ],
+    "One seller, clear milestones, approval 90 hours ago, no recorded handoff, 97 hours left. Does the seller dispatch check apply? If so, assuming an immediate carrier scan, how many hours until the in-transit update window opens?": [
+      0.742936,
+      0.744128,
+      0.730939,
+      0.404264
+    ],
     "Seller dispatch": [
       0.554025,
       0.556781,

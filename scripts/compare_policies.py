@@ -3,6 +3,7 @@ from statistics import median
 from time import perf_counter_ns
 
 from fulfilment.retrieval.search import Index
+from fulfilment.retrieval.transitions import evaluate_transitions, transitions
 from fulfilment.retrieval.comparison import (
     MODES, answer, calibrate, cases, label, load_replay, measure, retriever,
 )
@@ -21,7 +22,7 @@ def main():
         retrieve = retriever(mode, replay)
         threshold = calibrate(replay, mode) if mode in ("dense", "graph") else .4
         print(f"\n{mode} threshold {threshold:.2f}")
-        durations = []
+        durations, totals = [], []
         for group in ("direct", "linked", "none"):
             results = []
             for i, case in enumerate(questions, 1):
@@ -36,13 +37,21 @@ def main():
             complete, exact, supported, cited = map(sum, zip(*results))
             print(group, len(results), "complete", complete if group != "none" else "-",
                   "exact", exact, "supported", f"{supported}/{cited}")
+        covered, correct = evaluate_transitions(retrieve, replay.sections)
+        print("supplemental transitions", len(transitions()), "both", covered, "correct", correct)
         for _ in range(50):
             for case in questions:
                 start = perf_counter_ns()
-                retrieve(case.question, case.day)
-                durations.append((perf_counter_ns() - start) / 1000)
+                hits = retrieve(case.question, case.day)
+                ranked = perf_counter_ns()
+                answer(hits, case.day, replay.sections)
+                totals.append((perf_counter_ns() - start) / 1000)
+                durations.append((ranked - start) / 1000)
         print(f"Warm retrieval only (dense/graph replay) median {median(durations):.2f} us, "
               f"p95 {sorted(durations)[int(.95 * len(durations))-1]:.2f} us")
+
+        print(f"Through answer (dense/graph replay) median {median(totals):.2f} us, "
+              f"p95 {sorted(totals)[int(.95 * len(totals))-1]:.2f} us")
 
     # Post-hoc comparisons separate threshold choice from score propagation.
     same = sum(replay.search(c.question, c.day, "dense", -1) ==

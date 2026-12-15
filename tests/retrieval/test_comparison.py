@@ -73,3 +73,27 @@ def test_frozen_results(mode, cutoff, counts):
         text = answer(hits, case.day, replay.sections)
         rows.append(measure(case, hits, text, replay.sections))
     assert tuple(map(sum, zip(*rows))) == counts
+
+
+@pytest.mark.parametrize("mode,score", [
+    ("lexical", 0), ("vector", 0), ("dense", 6), ("graph", 6)
+])
+def test_conditional_lookups(mode, score):
+    from fulfilment.retrieval.transitions import evaluate_transitions
+
+    replay = load_replay()
+    assert evaluate_transitions(retriever(mode, replay), replay.sections) == (score, score)
+
+
+def test_both_sources_needed_and_effective_version_matters():
+    from fulfilment.retrieval.transitions import solve
+
+    sections = load_replay().sections
+    old, seller, carrier, _ = sections
+    for single in (seller, carrier):
+        assert solve(80, 60, DAY, [single], sections) == ("Manual review.", ())
+    assert solve(80, 60, DAY, [seller, carrier], sections)[0].startswith("Wait 12 hours.")
+    assert solve(80, 60, date(2018, 3, 31), [old, carrier], sections)[0].startswith(
+        "Dispatch check ineligible.")
+    with pytest.raises(ValueError):
+        solve(80, 60, DAY, [old, carrier], sections)

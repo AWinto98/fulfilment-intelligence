@@ -1,0 +1,8 @@
+[
+  {"day":"2018-03-31","age":80,"left":60,"expected":null},
+  {"day":"2018-04-01","age":80,"left":60,"expected":12},
+  {"day":"2018-03-31","age":100,"left":96,"expected":48},
+  {"day":"2018-04-01","age":72,"left":48,"expected":null},
+  {"day":"2018-04-01","age":73,"left":48,"expected":0},
+  {"day":"2018-04-02","age":90,"left":97,"expected":null}
+]
