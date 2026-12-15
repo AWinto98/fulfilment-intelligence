@@ -1,0 +1,169 @@
+[
+  {
+    "day": "2018-03-20",
+    "question": "For a single seller with clear milestones, approval was recorded 100 hours ago, there is no carrier handoff, and 80 hours remain before the promised deadline. Which dispatch procedure and threshold apply?",
+    "expected": [
+      "dispatch.v1.1.1"
+    ]
+  },
+  {
+    "day": "2018-03-25",
+    "question": "A clear, single-seller order has approval from 80 hours ago, no recorded handoff, and 90 hours until its deadline. Which dispatch rule covers it, including the stated trigger?",
+    "expected": [
+      "dispatch.v1.1.1"
+    ]
+  },
+  {
+    "day": "2018-04-08",
+    "question": "For one seller and clear milestones, approval was 75 hours ago, no handoff is recorded, and 70 hours remain until the deadline. Which dispatch procedure applies, and what action does it direct?",
+    "expected": [
+      "dispatch.v2.1.1"
+    ]
+  },
+  {
+    "day": "2018-05-02",
+    "question": "A clear single-seller order was approved 70 hours ago, has no recorded handoff, and is due in 90 hours. Which current dispatch procedure and approval-age condition apply?",
+    "expected": [
+      "dispatch.v2.1.1"
+    ]
+  },
+  {
+    "day": "2018-03-15",
+    "question": "Approval and carrier handoff are both recorded for a single-seller order with clear milestones, and 36 hours remain to its deadline. Which procedure says what follow-up to request?",
+    "expected": [
+      "carrier.v1.2.1"
+    ]
+  },
+  {
+    "day": "2018-06-12",
+    "question": "For one seller with clear milestones, approval and carrier handoff are recorded and the deadline is 40 hours away. Which transit procedure applies, and who should be asked for an update?",
+    "expected": [
+      "carrier.v1.2.1"
+    ]
+  },
+  {
+    "day": "2018-02-10",
+    "question": "The milestone evidence for this order is flagged as ambiguous. What procedure applies before anyone contacts a seller or carrier?",
+    "expected": [
+      "ambiguous.v1.3.1"
+    ]
+  },
+  {
+    "day": "2018-04-20",
+    "question": "Conflicting records make the handoff unclear. Which procedure directs the team to resolve this, and what does it say about contact in the meantime?",
+    "expected": [
+      "ambiguous.v1.3.1"
+    ]
+  },
+  {
+    "day": "2018-07-01",
+    "question": "Milestone evidence has been marked ambiguous even though one record appears to show a handoff. Which written review procedure governs the conflicting evidence?",
+    "expected": [
+      "ambiguous.v1.3.1"
+    ]
+  },
+  {
+    "day": "2018-03-31",
+    "question": "If a seller confirms the missing handoff and the carrier scan then appears, which checks govern the seller step and the subsequent transit update?",
+    "expected": [
+      "dispatch.v1.1.1",
+      "carrier.v1.2.1"
+    ]
+  },
+  {
+    "day": "2018-04-01",
+    "question": "Once conflicting handoff records have been resolved, suppose a carrier scan is confirmed. What must happen before contact and which update rule follows?",
+    "expected": [
+      "ambiguous.v1.3.1",
+      "carrier.v1.2.1"
+    ]
+  },
+  {
+    "day": "2018-03-30",
+    "question": "An unconfirmed dispatch becomes disputed. Give the original seller check and the safeguard that now takes precedence.",
+    "expected": [
+      "dispatch.v1.1.1",
+      "ambiguous.v1.3.1"
+    ]
+  },
+  {
+    "day": "2018-03-31",
+    "question": "Starting from an ambiguous milestone, explain the initial review and both possible follow-ups depending on whether handoff is eventually confirmed.",
+    "expected": [
+      "ambiguous.v1.3.1",
+      "dispatch.v1.1.1",
+      "carrier.v1.2.1"
+    ]
+  },
+  {
+    "day": "2018-04-02",
+    "question": "Compare the time windows for checking a missing handoff with the seller and requesting an update once the carrier has collected the parcel.",
+    "expected": [
+      "dispatch.v2.1.1",
+      "carrier.v1.2.1"
+    ]
+  },
+  {
+    "day": "2018-03-31",
+    "question": "A parcel in transit now has contradictory handoff records. Which instruction pauses contact and what was the normal carrier procedure?",
+    "expected": [
+      "carrier.v1.2.1",
+      "ambiguous.v1.3.1"
+    ]
+  },
+  {
+    "day": "2018-04-01",
+    "question": "If manual reconciliation of conflicting records finds no pickup after approval, which review and subsequent dispatch checks are required?",
+    "expected": [
+      "ambiguous.v1.3.1",
+      "dispatch.v2.1.1"
+    ]
+  },
+  {
+    "day": "2018-03-31",
+    "question": "Which procedures explain the switch from awaiting pickup to tracking a shipment once collection has been confirmed?",
+    "expected": [
+      "dispatch.v1.1.1",
+      "carrier.v1.2.1"
+    ]
+  },
+  {
+    "day": "2018-04-03",
+    "question": "What steps cover an unclear handoff, and how would resolving it change who to contact in each of the two possible outcomes?",
+    "expected": [
+      "ambiguous.v1.3.1",
+      "dispatch.v2.1.1",
+      "carrier.v1.2.1"
+    ]
+  },
+  {
+    "day": "2016-12-31",
+    "question": "On this date, what dispatch policy applied to an order approved 120 hours ago with no recorded handoff?",
+    "expected": []
+  },
+  {
+    "day": "2016-12-20",
+    "question": "Before the demo procedures begin, which carrier follow-up rule applies when the deadline is 12 hours away?",
+    "expected": []
+  },
+  {
+    "day": "2018-05-10",
+    "question": "What compensation must the marketplace pay a buyer whose parcel arrived late, and what statutory amount applies?",
+    "expected": []
+  },
+  {
+    "day": "2018-05-11",
+    "question": "Which courier should be assigned to this two-seller order, and how should the team split responsibility between the sellers?",
+    "expected": []
+  },
+  {
+    "day": "2018-05-12",
+    "question": "Which form should I use to claim a shipping refund after a missed dispatch?",
+    "expected": []
+  },
+  {
+    "day": "2018-05-13",
+    "question": "How much is the service-level penalty if the carrier does not respond to a transit update request?",
+    "expected": []
+  }
+]
