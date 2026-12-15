@@ -1,0 +1,43 @@
+[
+  {
+    "question": "How has seller S1's observed late share changed since 2018-04-01?",
+    "turns": [
+      {"calls": [{"name": "compare_time_periods", "arguments": {"seller": "S1", "earlier": "2018-04-01"}}]},
+      {"cite": ["T1"]}
+    ],
+    "sequence": ["compare_time_periods"],
+    "expected": {
+      "T1.S1.trend.earlier": "20 cumulative observed deliveries",
+      "T1.S1.trend.current": "30 cumulative observed deliveries",
+      "T1.S1.trend.late_share": "+5.00 percentage points",
+      "T1.S1.trend.limitations": "cumulative windows overlap"
+    }
+  },
+  {
+    "question": "What changes if we cut today's investigation capacity from 100 to 50?",
+    "turns": [
+      {"calls": [{"name": "simulate_capacity", "arguments": {"capacity": 50}}]},
+      {"cite": ["T1"]}
+    ],
+    "sequence": ["simulate_capacity"],
+    "expected": {
+      "T1.capacity.change": "50 stay, 50 leave and 0 enter",
+      "T1.capacity.overlap": "share 0 orders"
+    }
+  },
+  {
+    "question": "Review the top two orders for seller follow-up. Check both routing decisions before drafting a list for human approval.",
+    "turns": [
+      {"calls": [{"name": "get_high_risk_orders", "arguments": {"limit": 2}}]},
+      {"calls": [{"name": "draft_escalation", "arguments": {"orders": ["O1", "O2"]}}]},
+      {"cite": ["T1", "T2"]}
+    ],
+    "sequence": ["get_high_risk_orders", "draft_escalation"],
+    "expected": {
+      "T1.queue.O1": "63 hours to deadline",
+      "T1.queue.O2": "63 hours to deadline",
+      "T2.draft.O1": "Check the handoff record with the seller",
+      "T2.draft.O2": "Check the handoff record with the seller"
+    }
+  }
+]
