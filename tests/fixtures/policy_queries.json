@@ -1,0 +1,21 @@
+[
+  ["2018-03-31", "What is the seller dispatch procedure?", "dispatch.v1.1.1"],
+  ["2018-04-01", "What is the seller dispatch procedure?", "dispatch.v2.1.1"],
+  ["2018-05-01", "Approved but no handoff recorded", "dispatch.v2.1.1"],
+  ["2018-05-01", "Still awaiting pickup", "dispatch.v2.1.1"],
+  ["2018-05-01", "When do I check with the seller about a missing carrier handoff?", "dispatch.v2.1.1"],
+  ["2018-05-01", "In transit carrier follow up", "carrier.v1.2.1"],
+  ["2018-05-01", "Carrier handoff recorded", "carrier.v1.2.1"],
+  ["2018-05-01", "Already picked up by the carrier", "carrier.v1.2.1"],
+  ["2018-05-01", "Can I request a tracking update?", "carrier.v1.2.1"],
+  ["2018-05-01", "Ambiguous handoff", "ambiguous.v1.3.1"],
+  ["2018-05-01", "Unclear milestones", "ambiguous.v1.3.1"],
+  ["2018-05-01", "Conflicting records", "ambiguous.v1.3.1"],
+  ["2018-05-01", "Handoff is uncertain", "ambiguous.v1.3.1"],
+  ["2018-05-01", "How do I refund a payment?", null],
+  ["2018-05-01", "What is the policy?", null],
+  ["2018-05-01", "How late is the order?", null],
+  ["2018-05-01", "Can we change a delivery address?", null],
+  ["2018-05-01", "What is the seller commission?", null],
+  ["2016-12-31", "Seller dispatch", null]
+]
