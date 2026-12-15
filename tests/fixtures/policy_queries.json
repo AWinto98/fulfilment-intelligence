@@ -17,5 +17,11 @@
   ["2018-05-01", "How late is the order?", null],
   ["2018-05-01", "Can we change a delivery address?", null],
   ["2018-05-01", "What is the seller commission?", null],
+  ["2018-05-01", "How much is shipping?", null],
+  ["2018-05-01", "Can we change the shipping address?", null],
+  ["2018-05-01", "What is the return shipping policy?", null],
+  ["2018-05-01", "Shipping fees", null],
+  ["2018-05-01", "Can I get a refund after dispatch?", null],
+  ["2018-05-01", "Tracking cookies policy", null],
   ["2016-12-31", "Seller dispatch", null]
 ]

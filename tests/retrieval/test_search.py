@@ -99,3 +99,17 @@ def test_index_snapshots_input(index):
     assert snapshot.search("dispatch", DAY, corpus="demo") == index.search(
         "dispatch", DAY, corpus="demo"
     )
+
+
+def test_labelled_development_queries(index):
+    import json
+    from pathlib import Path
+
+    cases = json.loads((Path(__file__).parents[1] / "fixtures/policy_queries.json").read_text())
+    for day, query, target in cases:
+        for mode in ("lexical", "vector"):
+            hits = index.search(query, date.fromisoformat(day), corpus="demo", mode=mode)
+            if target is None:
+                assert not hits, query
+            elif mode == "vector" or hits:
+                assert hits and hits[0].evidence_id.startswith(f"demo.{target}."), query

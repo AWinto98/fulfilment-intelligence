@@ -43,7 +43,7 @@ def test_version_and_content_identity():
 
 
 @pytest.mark.parametrize("changes", [
-    {"seller_count": 2}, {"seller_id": None}, {"approved_at": None}, {"ambiguous": True},
+    {"age_hours": 3}, {"remaining_hours": 30}, {"seller_count": 2}, {"seller_id": None}, {"approved_at": None}, {"ambiguous": True},
     {"handoff_at": NOW}, {"handoff_at": NOW - timedelta(days=4)},
 ])
 def test_wrong_evidence(changes):
@@ -59,6 +59,6 @@ def test_other_actions():
 
 def test_stale_conflicting_and_unverified_matches():
     amended = replace(DISPATCH, version="3", after_hours=20)
-    for hits in [(), (OLD,), (amended,), (replace(DISPATCH, corpus="private"),)]:
+    for hits in [(DISPATCH, CARRIER), (), (OLD,), (amended,), (replace(DISPATCH, corpus="private"),)]:
         assert assess(snapshot(), hits, SECTIONS).source is None
     assert assess(snapshot(), (DISPATCH,), SECTIONS + (amended,)).source is None

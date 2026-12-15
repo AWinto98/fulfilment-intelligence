@@ -12,9 +12,9 @@ import re
 from .corpus import Section
 
 
-MODEL = "offline-policy-hash-v1"
+MODEL = "offline-policy-hash-v2"
 DIMENSIONS = 512
-MINIMUM_SIMILARITY = 0.24
+MINIMUM_SIMILARITY = 0.40
 MAX_RESULTS = 3
 
 _WORDS = re.compile(r"[^\W\d_]+")
@@ -37,11 +37,14 @@ _LEXICAL_PHRASES = frozenset({
 })
 _ALIASES = {
     "dispatched": "dispatch", "dispatching": "dispatch",
-    "ship": "dispatch", "shipped": "dispatch", "shipping": "dispatch",
-    "tracking": "transit", "enroute": "transit",
+    "ship": "dispatch", "shipped": "dispatch",
+    "enroute": "transit",
 }
 _CORE_FEATURES = ("dispatch", "transit", "missing_handoff", "unclear_handoff")
 _PHRASES = (
+    (re.compile(r"\b(?:tracking update|check tracking|track (?:the )?(?:order|parcel))\b"), "transit"),
+    (re.compile(r"\b(?:seller follow up|follow up with (?:the )?seller)\b"), "dispatch"),
+    (re.compile(r"\b(?:carrier follow up|follow up with (?:the )?carrier)\b"), "transit"),
     (re.compile(r"\b(?:pre handoff|(?:no|missing|without|unrecorded) (?:a )?"
                 r"(?:recorded |visible )?(?:carrier )?handoff|"
                 r"(?:carrier )?handoff (?:is |was )?(?:missing|unrecorded|not recorded)|"
@@ -72,6 +75,9 @@ def _features(text: str, *, vector: bool) -> dict[str, float]:
         words = [_ALIASES.get(word, word) for word in normalized.split()]
     features = {word: 1.5 if "_" in word else 1.0 for word in words if word not in _GENERIC}
     if not vector:
+        for phrase in ("carrier handoff recorded", "carrier follow up"):
+            if f" {phrase} " in f" {' '.join(words)} ":
+                features[phrase] = 1.0
         for first, second in zip(words, words[1:]):
             phrase = f"{first} {second}"
             if phrase in _LEXICAL_PHRASES or (first in features and second in features):
@@ -139,12 +145,18 @@ class Index:
     def search(
         self, query: str, day: date, *, corpus: str, mode: str = "vector"
     ) -> tuple[Section, ...]:
+        # Only operational milestone questions are covered by these demo procedures.
+        if mode not in ("vector", "lexical"):
+            raise ValueError("Unknown retrieval mode")
+        if set(_terms(query)) & {"refund", "refunds", "return", "returns", "price", "cost",
+                                 "fees", "fee", "address", "commission", "discount", "payment"}:
+            return ()
         if mode == "vector":
             query_vector = embed(query)
-        elif mode == "lexical":
-            query_lexical = _features(query, vector=False)
+            if not any(query_vector[:len(_CORE_FEATURES)]):
+                return ()
         else:
-            raise ValueError("Unknown retrieval mode")
+            query_lexical = _features(query, vector=False)
 
         ranked = []
         for entry in self._entries:

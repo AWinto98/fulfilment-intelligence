@@ -18,7 +18,7 @@ _KINDS = {
 _NAMES = frozenset({
     "get_morning_summary", "get_high_risk_orders", "get_order_details",
     "get_seller_performance", "get_risk_explanation", "compare_time_periods",
-    "simulate_capacity", "draft_escalation", "turn", "answer", "proposal", "unknown",
+    "simulate_capacity", "draft_escalation", "search_policy", "turn", "answer", "proposal", "unknown",
 })
 _STATUSES = frozenset({
     "ok", "error", "timeout", "invalid", "denied", "missing", "duplicate",

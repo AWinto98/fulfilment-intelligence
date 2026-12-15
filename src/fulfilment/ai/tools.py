@@ -41,11 +41,12 @@ class Draft(Contract):
     orders: list[OrderAlias] = Field(min_length=1, max_length=5)
 
 
-# Policy retrieval is reserved for Phase 9. No placeholder is callable.
+
 REGISTRY = {
     "get_morning_summary": Empty,
     "get_high_risk_orders": Top,
     "get_order_details": OrderRef,
+    "search_policy": OrderRef,
     "get_seller_performance": SellerRef,
     "get_risk_explanation": OrderRef,
     "compare_time_periods": Period,
@@ -64,7 +65,10 @@ class Result(Contract):
 class Tools:
     """O1 means rank 1 in this queue. Seller aliases are bound by the host."""
 
-    def __init__(self, service: Service, selection: Selection, *, sellers=None, allowed=None):
+    def __init__(self, service: Service, selection: Selection, *, sellers=None, allowed=None,
+                 policy_mode: Literal["lexical", "vector"] = "vector"):
+        self.policy_mode = policy_mode
+        self.policy_question = None
         self.service = service
         self.selection = selection
         self.allowed = frozenset(REGISTRY if allowed is None else allowed).intersection(REGISTRY)
@@ -97,14 +101,46 @@ class Tools:
         except Exception:
             return Result(status="unavailable")
 
-    def _order(self, alias):
+    def _row(self, alias):
         rank = int(alias[1:])
         if rank > self.selection.capacity:
             raise Missing("order")
         rows = self.service.queue(self.selection, Page(offset=rank-1, limit=1)).orders
         if not rows or rows[0].rank != rank:
             raise Missing("order")
-        return packet(self.service, self.selection, rows[0].order_id)
+        return rows[0]
+
+    def _order(self, alias):
+        return packet(self.service, self.selection, self._row(alias).order_id)
+
+    def _policy(self, alias):
+        from fulfilment.retrieval.corpus import load_sections
+        from fulfilment.retrieval.rules import assess
+        from fulfilment.retrieval.search import Index
+
+        if not self.policy_question:
+            raise ValueError("Policy lookup needs an investigation question")
+        row = self._row(alias)
+        q = self.selection
+        if (row.run_id, row.cutoff, row.strategy) != (q.run_id, q.cutoff, q.strategy):
+            raise ValueError("Inconsistent queue scope")
+        sections = load_sections()
+        hits = Index(sections).search(self.policy_question, q.cutoff.date(),
+                                      corpus="demo", mode=self.policy_mode)
+        decision = assess(row, hits, sections)
+        source = decision.source
+        label = decision.action.replace("_", " ")
+        facts = [Fact(id=f"{alias}.policy", text=(
+            f"{alias} — Fictional policy assessment for human review — {label}. {decision.reason}"
+        ))]
+        if source:
+            facts.append(Fact(id=f"{alias}.{source.evidence_id}", text=(
+                f"{alias} — Demo {source.policy_id} v{source.version} §{source.section} "
+                f"({source.heading}). Source passage — “{source.text}”"
+            )))
+        return Result(facts=facts, limitations=[
+            "Demo policy only. Queue routing and risk scores are unchanged. Nothing was sent."
+        ])
 
     def _run(self, name, args):
         service, q = self.service, self.selection
@@ -121,6 +157,8 @@ class Tools:
                     f"O{row.rank} ranks {row.rank}, with {row.remaining_hours:.6g} hours to deadline."
                 )))
             return Result(facts=facts)
+        if name == "search_policy":
+            return self._policy(args.order)
         if isinstance(args, OrderRef):
             info = self._order(args.order)
             risk = name == "get_risk_explanation"

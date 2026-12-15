@@ -16,7 +16,7 @@ def tools(tmp_path):
 
 
 def test_registry(tools):
-    assert len(REGISTRY) == 8
+    assert len(REGISTRY) == 9
     assert "100 of 120" in tools.execute("get_morning_summary", {}).facts[0].text
     top = tools.execute("get_high_risk_orders", {"limit": 2})
     assert [f.id for f in top.facts] == ["queue.size", "queue.O1", "queue.O2"]

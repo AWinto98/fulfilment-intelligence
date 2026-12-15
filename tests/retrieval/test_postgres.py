@@ -93,7 +93,9 @@ def test_pgvector_exact_search_and_rebuild_in_scratch_database(index):
     if not dsn:
         pytest.skip("Set FULFILMENT_RETRIEVAL_TEST_DSN to an isolated *_test database with pgvector")
     psycopg = pytest.importorskip("psycopg")
-    migration = Path(__file__).resolve().parents[2] / "sql/09_retrieval/migrate.sql"
+    root = Path(__file__).resolve().parents[2]
+    migration = root / "sql/09_retrieval/migrate.sql"
+    cases = json.loads((root / "tests/fixtures/policy_queries.json").read_text())
     begin, *ddl, commit = migration.read_text().splitlines()
     assert (begin, commit) == ("BEGIN;", "COMMIT;")
     with psycopg.connect(dsn, connect_timeout=5, autocommit=True) as db:
@@ -106,11 +108,11 @@ def test_pgvector_exact_search_and_rebuild_in_scratch_database(index):
             assert not postgres.rebuild(db, index)
             postgres.check(db, index)
 
-            for query in (DISPATCH, "carrier follow-up in transit", "ambiguous handoff", "piano tuning"):
-                for day in (date(2016, 12, 31), date(2018, 3, 31), DAY):
-                    assert postgres.search(db, index, query, day, corpus="demo") == index.search(
-                        query, day, corpus="demo", mode="vector"
-                    )
+            for raw_day, query, _ in cases:
+                day = date.fromisoformat(raw_day)
+                assert postgres.search(db, index, query, day, corpus="demo") == index.search(
+                    query, day, corpus="demo", mode="vector"
+                )
 
             section, *remaining = index.sections
             amended = Index([replace(section, text=section.text + " Check again."), *remaining])
