@@ -1,0 +1,34 @@
+[
+  {
+    "corpus": "demo", "policy_id": "dispatch", "version": "1", "section": "1.1",
+    "heading": "Seller dispatch without a recorded handoff",
+    "owner": "Demo dispatch team", "priority": 10,
+    "start": "2017-01-01", "end": "2018-04-01",
+    "action": "seller_follow_up", "after_hours": 96, "within_hours": 96,
+    "text": "For one seller and clear milestones, check dispatch with the seller if approval was more than 96 hours ago, no handoff is recorded and at most 96 hours remain before the deadline."
+  },
+  {
+    "corpus": "demo", "policy_id": "dispatch", "version": "2", "section": "1.1",
+    "heading": "Seller dispatch without a recorded handoff",
+    "owner": "Demo dispatch team", "priority": 10,
+    "start": "2018-04-01", "end": null,
+    "action": "seller_follow_up", "after_hours": 72, "within_hours": 96,
+    "text": "For one seller and clear milestones, check dispatch with the seller if approval was more than 72 hours ago, no handoff is recorded and at most 96 hours remain before the deadline."
+  },
+  {
+    "corpus": "demo", "policy_id": "carrier", "version": "1", "section": "2.1",
+    "heading": "Carrier follow-up in transit",
+    "owner": "Demo transport team", "priority": 10,
+    "start": "2017-01-01", "end": null,
+    "action": "carrier_follow_up", "after_hours": null, "within_hours": 48,
+    "text": "For one seller and clear milestones with approval and carrier handoff recorded, request a transit update from the carrier when at most 48 hours remain before the deadline."
+  },
+  {
+    "corpus": "demo", "policy_id": "ambiguous", "version": "1", "section": "3.1",
+    "heading": "Ambiguous handoff or unclear milestones",
+    "owner": "Demo review team", "priority": 20,
+    "start": "2017-01-01", "end": null,
+    "action": "manual_review", "after_hours": null, "within_hours": null,
+    "text": "If milestone evidence is flagged as ambiguous, send the handoff for manual review. Resolve conflicting records before any contact."
+  }
+]
