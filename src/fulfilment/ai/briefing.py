@@ -84,10 +84,17 @@ class Fake:
 
 
 def _complete(provider, prompt, data, remaining, tokens):
+    return bounded_call(remaining, provider.complete, prompt, data, timeout=remaining, max_tokens=tokens)
+
+
+def bounded_call(remaining, function, *args, **kwargs):
+    """Bound concurrent read-only work, including workers finishing after timeout."""
+    if remaining <= 0:
+        raise TimeoutError
     if not _SLOTS.acquire(blocking=False):
         raise Unavailable()
     try:
-        future = _POOL.submit(provider.complete, prompt, data, timeout=remaining, max_tokens=tokens)
+        future = _POOL.submit(function, *args, **kwargs)
     except Exception:
         _SLOTS.release()
         raise

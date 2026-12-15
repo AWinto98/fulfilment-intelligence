@@ -67,8 +67,10 @@ class Tools:
     def __init__(self, service: Service, selection: Selection, *, sellers=None, allowed=None):
         self.service = service
         self.selection = selection
-        self.allowed = frozenset(REGISTRY if allowed is None else allowed) & REGISTRY.keys()
+        self.allowed = frozenset(REGISTRY if allowed is None else allowed).intersection(REGISTRY)
         self.sellers = dict(sellers or {})
+        if len(self.sellers) > 20:
+            raise ValueError("Select at most 20 seller aliases")
         for alias in self.sellers:
             SellerRef(seller=alias)
 
@@ -76,8 +78,10 @@ class Tools:
         if name not in self.allowed:
             raise PermissionError
         args = REGISTRY[name].model_validate(arguments, strict=True)
-        if isinstance(args, Draft) and len(set(args.orders)) != len(args.orders):
-            raise ValueError("Repeated order")
+        if isinstance(args, Draft):
+            if len(set(args.orders)) != len(args.orders):
+                raise ValueError("Repeated order")
+            args = Draft(orders=sorted(args.orders, key=lambda alias: int(alias[1:])))
         return args
 
     def execute(self, name: str, arguments: dict) -> Result:

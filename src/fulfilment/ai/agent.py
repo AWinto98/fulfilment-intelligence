@@ -7,7 +7,7 @@ from uuid import uuid4
 from pydantic import Field, TypeAdapter
 
 from fulfilment.api.contracts import Contract, Selection
-from .briefing import _complete, _unique_keys
+from .briefing import _complete, _unique_keys, bounded_call
 from .evidence import Fact
 from .memory import Clarify, Session
 from .provider import Provider, Reply
@@ -80,7 +80,8 @@ def _answer(request_id, selection, bundles, calls, rounds, status, missing, orde
 def investigate(tools: Tools, provider: Provider, question: str, *, seconds: float = 10,
                 session: Session | None = None, order: str | None = None, seller: str | None = None,
                 follow_up: Literal["order", "seller"] | None = None) -> Answer:
-    if not isinstance(question, str) or not question.strip() or len(question) > 500 or not 0 < seconds <= 30:
+    if (not isinstance(question, str) or not question.strip() or len(question) > 500
+            or type(seconds) not in (int, float) or not 0 < seconds <= 30):
         raise ValueError("Invalid investigation request")
     deadline = monotonic() + seconds
     request_id = uuid4().hex
@@ -102,10 +103,14 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
             remaining = deadline - monotonic()
             if remaining <= 0:
                 raise TimeoutError
-            reply = _complete(provider, RULES, json.dumps(envelope), remaining, 512)
+            data = json.dumps(envelope)
+            if len(data) > 32768:
+                missing.append("Context budget exceeded.")
+                break
+            reply = _complete(provider, RULES, data, remaining, 512)
             if monotonic() >= deadline:
                 raise TimeoutError
-            if len(reply.text.encode()) > 4096:
+            if len(reply.text.encode()) > 4096 or (reply.output_tokens or 0) > 512:
                 raise ValueError
             turn = TURN.validate_python(json.loads(reply.text, object_pairs_hook=_unique_keys), strict=True)
         except TimeoutError:
@@ -149,7 +154,14 @@ def investigate(tools: Tools, provider: Provider, question: str, *, seconds: flo
                 break
             seen.add(key)
             calls.append(call.name)
-            result = tools.execute(call.name, call.arguments)
+            try:
+                result = bounded_call(deadline - monotonic(), tools.execute, call.name, call.arguments)
+            except TimeoutError:
+                missing.append(f"{call.name} timed out. Evidence unavailable.")
+                break
+            except Exception:
+                missing.append(f"{call.name} unavailable.")
+                break
             bundles[f"T{len(calls)}"] = result
             if result.status != "ok":
                 missing.append(f"{call.name} evidence incomplete ({result.status}).")
