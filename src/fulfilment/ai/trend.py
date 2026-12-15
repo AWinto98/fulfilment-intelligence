@@ -31,7 +31,9 @@ def compare(service: Service, selection: Selection, seller_id: str, earlier: dat
     current_fact = _snapshot("current", current, service.summary(selection).eligible)
     prior_selection = selection.model_copy(update={"cutoff": datetime.combine(earlier, selection.cutoff.time())})
     limitations = Fact(id="trend.limitations", text=(
-        "Each seller rate counts linked orders with valid recorded receipts by that cutoff. "
+        "An eligible order has an open promise and no customer receipt by cutoff. "
+        "Each order has at most one representative seller per morning. "
+        "The seller rate uses linked orders with valid receipts by cutoff as its denominator. "
         "A receipt at or after the exclusive promised deadline counts as late. "
         "The cumulative windows overlap and exclude deliveries still unobserved at each cutoff. "
         "Changes describe recorded evidence and leave causes and eventual outcomes unknown."
