@@ -18,6 +18,8 @@ This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https:
 
 **Phase 8** adds [read-only investigations](docs/investigations.md) with eight tools, expiring follow-ups and optional local Langfuse traces. Replay three synthetic conversations with `PYTHONPATH=src .venv/bin/python scripts/check_investigations.py`.
 
+**Phase 9** adds [fictional policy lookup and citations](docs/retrieval.md) to investigations. Compare keyword and offline vector search with `PYTHONPATH=src .venv/bin/python scripts/check_retrieval.py`.
+
 ## Try the synthetic batch
 
 From the repository root, use Python 3.9+ with the standard library.

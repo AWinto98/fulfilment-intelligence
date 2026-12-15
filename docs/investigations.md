@@ -22,7 +22,7 @@ The [conversation fixtures](../tests/fixtures/investigations.json) record propos
 
 ## Application boundary
 
-A trusted host builds `Tools(service, selection, sellers={"S1": local_seller_id}, allowed=...)`. The default is all eight tools. Set a narrower allowlist when needed. The application fixes run, morning, strategy, capacity and permissions. O1 means rank one in that queue. S1 refers to one of at most 20 locally bound sellers. The host retains the original identifiers. Prompts contain the question verbatim, so use aliases and approved text. The agent accepts only offline providers with source `fake`. No live model is attached to the demo.
+A trusted host builds `Tools(service, selection, sellers={"S1": local_seller_id}, allowed=...)`. The default is all nine tools. Set a narrower allowlist when needed. The application fixes run, morning, strategy, capacity and permissions. O1 means rank one in that queue. S1 refers to one of at most 20 locally bound sellers. The host retains the original identifiers. Prompts contain the question verbatim, so use aliases and approved text. The agent accepts only offline providers with source `fake`. No live model is attached to the demo.
 
 | Tool | Arguments | Evidence |
 | --- | --- | --- |
@@ -33,9 +33,10 @@ A trusted host builds `Tools(service, selection, sellers={"S1": local_seller_id}
 | get_risk_explanation | order alias | Uncalibrated ranking score and available signed factors. Missing explanations are disclosed. |
 | compare_time_periods | seller alias and earlier YYYY-MM-DD | Two as-of snapshots 1–366 days apart at the same wall time. Fewer than 20 observations at either cutoff prevents a late-share comparison. |
 | simulate_capacity | capacity 1–500 | Retained, entering and leaving counts under the pinned ranking and overlap at the new capacity |
+| search_policy | order alias | [Fictional procedure, timing checks and exact citation](retrieval.md) for the original question |
 | draft_escalation | 1–5 distinct order aliases | Local drafts in rank order after checking each route against milestone evidence |
 
-The seller history counts linked orders with valid observed receipts. Each eligible order contributes to at most one representative seller's workload on a morning. Missing seller history is never treated as zero. No tool accepts a database query or path. Policy search is reserved for Phase 9 and remains unavailable.
+The seller history counts linked orders with valid observed receipts. Each eligible order contributes to at most one representative seller's workload on a morning. Missing seller history is never treated as zero. No tool accepts a database query or path.
 
 ## Calls and follow-ups
 
@@ -66,13 +67,13 @@ with TemporaryDirectory() as tmp:
     print(answer.status, answer.findings)
 ```
 
-The default lifetime is five minutes, capped at one hour. Follow-ups do not extend expiry. Changes to service, selection, permissions or seller bindings reset context. Missing or ambiguous selections return `clarify`. A selected seller restricts calls to seller tools. A selected order restricts calls to that order's details, explanation or draft.
+The default lifetime is five minutes, capped at one hour. Follow-ups do not extend expiry. Changes to service, selection, permissions or seller bindings reset context. Missing or ambiguous selections return `clarify`. A selected seller restricts calls to seller tools. A selected order restricts calls to that order's details, explanation, policy lookup or draft. Policy lookups withhold queue contact suggestions and drafts.
 
 The `investigation-v1` loop accepts up to 500 question characters, six calls and three provider rounds including the final citation turn. Each round has a 32 KiB JSON context limit, 512 requested output tokens and a 4 KiB reply limit. The total wait defaults to ten seconds and can be set up to 30. Late read-only work may finish in the bounded pool. Invalid arguments, repeated calls, denied tools, missing evidence, timeouts and invalid citations stop the loop. A partial answer retains verified findings with limitations. Completion requires citing every result exactly once. Status `ok` verifies structure and evidence, not whether a model chose the most useful investigation.
 
 ## Langfuse and local traces
 
-By default, `answer.events` holds redacted request, model, validation and tool timing with counts, statuses and token usage when available. The request ID is random. No raw prompts, source identifiers, arguments, result text or exception messages enter spans. The trace includes only executed operations. A retrieval event type is reserved for policy search. Set `FULFILMENT_TRACE=off` to disable tracing. The application writes no trace files. A future evaluation runner can associate its own case ID with the returned request ID locally.
+By default, `answer.events` holds redacted request, model, validation and tool timing with counts, statuses and token usage when available. The request ID is random. No raw prompts, source identifiers, arguments, result text or exception messages enter spans. The trace includes only executed operations. A retrieval event counts the cited policy passages returned for review, zero or one. Set `FULFILMENT_TRACE=off` to disable tracing. The application writes no trace files. A future evaluation runner can associate its own case ID with the returned request ID locally.
 
 To opt in to a self-hosted development instance, supply all three variables through a private environment and rerun the demo.
 
