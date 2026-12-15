@@ -1,0 +1,325 @@
+{
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "sections": [
+    "94a2e6e4dee04888976b1b118f3f936eb90edc04c764063b22442d11acc785be",
+    "69730464e8512b43411c684606d61afaf2924634b5232aefac12f2128d78582b",
+    "e41ffcd953afa41f471e2443156c34ee43fc6549be0132041ebb1693b7ae8548",
+    "aa6222941079563f50f58f1b3352b6048b7011c1163e8c574c7d63c6ddd307f1"
+  ],
+  "similarities": [
+    [
+      1.0,
+      0.999327,
+      0.507601,
+      0.524939
+    ],
+    [
+      0.999327,
+      1.0,
+      0.509937,
+      0.521091
+    ],
+    [
+      0.507601,
+      0.509937,
+      1.0,
+      0.313897
+    ],
+    [
+      0.524939,
+      0.521091,
+      0.313897,
+      1.0
+    ]
+  ],
+  "queries": {
+    "A clear single-seller order was approved 70 hours ago, has no recorded handoff, and is due in 90 hours. Which current dispatch procedure and approval-age condition apply?": [
+      0.781084,
+      0.78085,
+      0.498547,
+      0.437522
+    ],
+    "A clear, single-seller order has approval from 80 hours ago, no recorded handoff, and 90 hours until its deadline. Which dispatch rule covers it, including the stated trigger?": [
+      0.742054,
+      0.7418,
+      0.511917,
+      0.369469
+    ],
+    "A parcel in transit now has contradictory handoff records. Which instruction pauses contact and what was the normal carrier procedure?": [
+      0.552258,
+      0.549161,
+      0.510059,
+      0.507631
+    ],
+    "Already picked up by the carrier": [
+      0.220931,
+      0.222146,
+      0.520699,
+      0.056086
+    ],
+    "Ambiguous handoff": [
+      0.528757,
+      0.52597,
+      0.198755,
+      0.592688
+    ],
+    "An unconfirmed dispatch becomes disputed. Give the original seller check and the safeguard that now takes precedence.": [
+      0.554158,
+      0.552795,
+      0.384268,
+      0.389701
+    ],
+    "Approval and carrier handoff are both recorded for a single-seller order with clear milestones, and 36 hours remain to its deadline. Which procedure says what follow-up to request?": [
+      0.753058,
+      0.753468,
+      0.679723,
+      0.590846
+    ],
+    "Approved but no handoff recorded": [
+      0.668818,
+      0.663928,
+      0.271559,
+      0.494503
+    ],
+    "Before the demo procedures begin, which carrier follow-up rule applies when the deadline is 12 hours away?": [
+      0.414935,
+      0.415929,
+      0.590374,
+      0.314841
+    ],
+    "Can I get a refund after dispatch?": [
+      0.403911,
+      0.404237,
+      0.231166,
+      0.148589
+    ],
+    "Can I request a tracking update?": [
+      0.237348,
+      0.237715,
+      0.408341,
+      0.152729
+    ],
+    "Can we change a delivery address?": [
+      0.204376,
+      0.206473,
+      0.271225,
+      0.124175
+    ],
+    "Can we change the shipping address?": [
+      0.174009,
+      0.176499,
+      0.262625,
+      0.070127
+    ],
+    "Carrier handoff recorded": [
+      0.572147,
+      0.569767,
+      0.42,
+      0.385512
+    ],
+    "Compare the time windows for checking a missing handoff with the seller and requesting an update once the carrier has collected the parcel.": [
+      0.592165,
+      0.591791,
+      0.615553,
+      0.445292
+    ],
+    "Conflicting records": [
+      0.19943,
+      0.196196,
+      0.114829,
+      0.412974
+    ],
+    "Conflicting records make the handoff unclear. Which procedure directs the team to resolve this, and what does it say about contact in the meantime?": [
+      0.559342,
+      0.557971,
+      0.317332,
+      0.667635
+    ],
+    "For a single seller with clear milestones, approval was recorded 100 hours ago, there is no carrier handoff, and 80 hours remain before the promised deadline. Which dispatch procedure and threshold apply?": [
+      0.790258,
+      0.789484,
+      0.633614,
+      0.502781
+    ],
+    "For one seller and clear milestones, approval was 75 hours ago, no handoff is recorded, and 70 hours remain until the deadline. Which dispatch procedure applies, and what action does it direct?": [
+      0.845999,
+      0.848162,
+      0.553795,
+      0.525324
+    ],
+    "For one seller with clear milestones, approval and carrier handoff are recorded and the deadline is 40 hours away. Which transit procedure applies, and who should be asked for an update?": [
+      0.627865,
+      0.629166,
+      0.821299,
+      0.488063
+    ],
+    "Handoff is uncertain": [
+      0.589681,
+      0.586889,
+      0.237693,
+      0.558718
+    ],
+    "How do I refund a payment?": [
+      0.081428,
+      0.083088,
+      0.086813,
+      0.069545
+    ],
+    "How late is the order?": [
+      0.414833,
+      0.418574,
+      0.493859,
+      0.141181
+    ],
+    "How much is shipping?": [
+      0.220288,
+      0.223493,
+      0.243146,
+      0.047479
+    ],
+    "How much is the service-level penalty if the carrier does not respond to a transit update request?": [
+      0.231623,
+      0.235852,
+      0.5951,
+      0.140477
+    ],
+    "If a seller confirms the missing handoff and the carrier scan then appears, which checks govern the seller step and the subsequent transit update?": [
+      0.534325,
+      0.534481,
+      0.651319,
+      0.472226
+    ],
+    "If manual reconciliation of conflicting records finds no pickup after approval, which review and subsequent dispatch checks are required?": [
+      0.482858,
+      0.479586,
+      0.32232,
+      0.488855
+    ],
+    "In transit carrier follow up": [
+      0.205025,
+      0.203444,
+      0.750551,
+      0.154076
+    ],
+    "Milestone evidence has been marked ambiguous even though one record appears to show a handoff. Which written review procedure governs the conflicting evidence?": [
+      0.441288,
+      0.438289,
+      0.223542,
+      0.833662
+    ],
+    "On this date, what dispatch policy applied to an order approved 120 hours ago with no recorded handoff?": [
+      0.748179,
+      0.748689,
+      0.407467,
+      0.372012
+    ],
+    "Once conflicting handoff records have been resolved, suppose a carrier scan is confirmed. What must happen before contact and which update rule follows?": [
+      0.51378,
+      0.512614,
+      0.514384,
+      0.524333
+    ],
+    "Seller dispatch": [
+      0.554025,
+      0.556781,
+      0.379766,
+      0.18928
+    ],
+    "Shipping fees": [
+      0.167965,
+      0.169264,
+      0.195197,
+      0.037051
+    ],
+    "Starting from an ambiguous milestone, explain the initial review and both possible follow-ups depending on whether handoff is eventually confirmed.": [
+      0.485247,
+      0.485423,
+      0.413546,
+      0.698185
+    ],
+    "Still awaiting pickup": [
+      0.329423,
+      0.333268,
+      0.411012,
+      0.113387
+    ],
+    "The milestone evidence for this order is flagged as ambiguous. What procedure applies before anyone contacts a seller or carrier?": [
+      0.456777,
+      0.457727,
+      0.535969,
+      0.604593
+    ],
+    "Tracking cookies policy": [
+      0.040526,
+      0.043087,
+      0.032812,
+      -0.022132
+    ],
+    "Unclear milestones": [
+      0.202363,
+      0.203768,
+      0.262326,
+      0.604214
+    ],
+    "What compensation must the marketplace pay a buyer whose parcel arrived late, and what statutory amount applies?": [
+      0.300494,
+      0.307984,
+      0.295712,
+      0.136362
+    ],
+    "What is the policy?": [
+      0.087322,
+      0.090828,
+      0.023322,
+      0.112927
+    ],
+    "What is the return shipping policy?": [
+      0.269087,
+      0.27586,
+      0.260472,
+      0.111274
+    ],
+    "What is the seller commission?": [
+      0.333914,
+      0.338044,
+      0.205791,
+      0.096775
+    ],
+    "What is the seller dispatch procedure?": [
+      0.546761,
+      0.550702,
+      0.419631,
+      0.242326
+    ],
+    "What steps cover an unclear handoff, and how would resolving it change who to contact in each of the two possible outcomes?": [
+      0.519428,
+      0.51921,
+      0.23435,
+      0.628111
+    ],
+    "When do I check with the seller about a missing carrier handoff?": [
+      0.647888,
+      0.648015,
+      0.590938,
+      0.442828
+    ],
+    "Which courier should be assigned to this two-seller order, and how should the team split responsibility between the sellers?": [
+      0.349668,
+      0.351787,
+      0.324985,
+      0.253099
+    ],
+    "Which form should I use to claim a shipping refund after a missed dispatch?": [
+      0.370486,
+      0.373109,
+      0.269066,
+      0.239934
+    ],
+    "Which procedures explain the switch from awaiting pickup to tracking a shipment once collection has been confirmed?": [
+      0.406619,
+      0.408677,
+      0.45165,
+      0.271118
+    ]
+  }
+}
