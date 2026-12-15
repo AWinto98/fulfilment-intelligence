@@ -14,6 +14,8 @@ This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https:
 
 **Phase 6** exposes eight read-only operational routes through FastAPI. The [startup and API guide](docs/api.md) includes a synthetic demo, SQL replay checks, PostgreSQL setup and remaining verification limits.
 
+**Phase 7** adds [cited morning briefings and order recommendations](docs/briefings.md). Run the offline demo to review a synthetic morning, an order and a provider fallback. Every action requires human review.
+
 ## Try the synthetic batch
 
 From the repository root, use Python 3.9+ with the standard library.

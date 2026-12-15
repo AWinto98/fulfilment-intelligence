@@ -13,6 +13,7 @@ import sqlite3
 from typing import NamedTuple
 
 from .contracts import ID_PATTERN
+from .routing import route_action
 
 MANIFEST = (
     "fingerprint first_cutoff last_cutoff days observation_end capacity "
@@ -116,20 +117,6 @@ class _Candidate(NamedTuple):
     points_reason: str
 
 
-def _action(ambiguous, seller_count, approved, handoff):
-    if ambiguous:
-        return "Uncertain milestone evidence; manual review"
-    if seller_count == 0:
-        return "Missing seller association; manual review"
-    if seller_count > 1:
-        return "Multiple sellers with order-level milestones; manual review"
-    if approved is None:
-        return "No approval recorded by cutoff; manual review"
-    if handoff is not None:
-        return "Recorded carrier handoff; carrier follow-up"
-    return "Approved with no recorded carrier handoff; seller follow-up"
-
-
 def _points(cutoff, approved, handoff, age, seller_n, seller_rate, market_rate, remaining):
     score, reasons = 0, []
     if approved is not None and handoff is None and cutoff - approved >= timedelta(hours=48):
@@ -187,7 +174,7 @@ def _candidate(cutoff, row):
         or (seller_n < 20 and seller_rate != market_rate)
     ):
         raise ValueError("invalid seller history")
-    action = _action(expected_ambiguous, seller_count, approved, handoff)
+    action = route_action(expected_ambiguous, seller_count, approved, handoff)
     score, reason = _points(cutoff, approved, handoff, age, seller_n, seller_rate, market_rate, remaining)
     return _Candidate(
         order_id, deadline, age, remaining, approved, handoff, milestone,

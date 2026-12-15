@@ -1,4 +1,4 @@
-"""Local, read-only operational API. No outcomes or provider calls."""
+"""Local, read-only operational API. Optional offline briefings. No outcomes."""
 from datetime import datetime
 import logging
 import os
@@ -12,6 +12,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from fulfilment.ai.briefing import Briefing, Fake, generate
+from fulfilment.ai.evidence import packet
+from fulfilment.ai.provider import Provider
 from .contracts import (Capacity, Comparison, Error, Explanation, Identifier, Morning, Order,
                         Page, Queue, Run, Scope, Selection, Seller, Strategy, Summary, Unavailable)
 from .database import Database
@@ -60,8 +63,10 @@ def error(request, status, code, message):
     return JSONResponse(status_code=status, content=body.model_dump())
 
 
-def create_app(service: Service | None = None):
+def create_app(service: Service | None = None, *, briefing_provider: Provider | None = None):
     service = service or configured()
+    if briefing_provider is None and os.getenv("API_BRIEFINGS") == "fake":
+        briefing_provider = Fake()
     app = FastAPI(title="Fulfilment operations", version="1.0", docs_url=None, redoc_url=None,
                   responses={code: {"model": Error} for code in (404, 422, 503)})
 
@@ -140,5 +145,10 @@ def create_app(service: Service | None = None):
     @app.get("/v1/capacity-comparison")
     def comparison(scope: Context, capacity: Capacity = 100) -> Comparison:
         return service.comparison(Selection(**scope.model_dump(), capacity=capacity))
+
+    if briefing_provider is not None:
+        @app.post("/v1/briefing")
+        def briefing(query: Selected, order_id: Identifier | None = None) -> Briefing:
+            return generate(packet(service, query, order_id), briefing_provider)
 
     return app
