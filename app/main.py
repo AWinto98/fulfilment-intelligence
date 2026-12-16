@@ -25,6 +25,8 @@ workspace = st.components.v2.component('fulfilment_workspace', html='<div id="wo
 
 
 def receive():
+    # A repeated action can return identical data. Acknowledge it so the UI unlocks.
+    st.session_state.revision = st.session_state.get("revision", 0) + 1
     st.session_state.pending = st.session_state.workspace.request
 
 
@@ -36,4 +38,5 @@ try:
 except (Unavailable, ValueError):
     session.clear()
     data = {'error': 'Morning data unavailable. Check the local operations API and retry.'}
+data['revision'] = st.session_state.get('revision', 0)
 workspace(key='workspace', data=data, on_request_change=receive)

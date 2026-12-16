@@ -28,8 +28,15 @@ const selectBox = (id, label, values, current, format = String) =>
         `<option value="${esc(v)}" ${v === current ? "selected" : ""}>${esc(format(v))}</option>`,
     )
     .join("")}</select>`;
+// Layer both glyphs in the same slot so even quick reversals keep their position.
+function iconPair(from, to) {
+  return `<span class="icon-pair" aria-hidden="true"><i>${esc(from)}</i><i>${esc(to)}</i></span>`;
+}
+const arrowLabel = label => esc(label).replace(/[←→]/g, arrow =>
+  arrow === "←" ? iconPair("←", "⟵") : iconPair("→", "⟶"),
+);
 const button = (key, label, style = "outline") =>
-  `<button class="${style}" data-do="${key}">${esc(label)}</button>`;
+  `<button class="${style}" data-do="${key}">${arrowLabel(label)}</button>`;
 const table = (heads, rows) =>
   `<div class="scroll"><table><thead><tr>${heads.map((h) => "<th>" + h + "</th>").join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 const logo =
@@ -49,7 +56,7 @@ function evidence(result) {
     ${result.status === "ok" ? "" : "<strong>Incomplete evidence · review limitations</strong>"}
     ${result.draft ? "<strong>Internal draft · nothing sent</strong><p>Based on queue routing only. Check the applicable policy before any contact. A manual review decision takes priority over this draft.</p>" : ""}
     ${result.findings.map((f) => `<div class="fact">${esc(f.text)}<br><code>${esc(f.id)}</code></div>`).join("")}
-    <details ${result.status === "ok" ? "" : "open"}><summary>Evidence and limitations</summary>
+    <details ${result.status === "ok" ? "" : "open"}><summary>${iconPair("›", "⌄")} Evidence and limitations</summary>
     <p>${esc(result.calls.join(" · ") || "Morning snapshot")}</p>
     ${result.limitations.map((t) => '<p class="sm">' + esc(t) + "</p>").join("")}</details></article>`;
 }
@@ -169,7 +176,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
       <td>${String(o.rank).padStart(2, "0")}</td><td>${button("open-" + o.rank, "O" + o.rank, "alias")}</td>
       <td>${promised(o.deadline)}</td><td>${esc(o.milestone)}</td>
       ${full ? '<td class="reason">' + esc(o.reason) + "</td>" : ""}
-      <td>${esc(o.action === "Check the missing handoff with the seller." ? "Check seller handoff" : o.action)}</td><td>›</td></tr>`,
+      <td>${esc(o.action === "Check the missing handoff with the seller." ? "Check seller handoff" : o.action)}</td><td>${iconPair("›", "→")}</td></tr>`,
           )
           .join(""),
       ) +
@@ -323,7 +330,12 @@ export default function ({ parentElement, data, setTriggerValue }) {
       });
       return;
     }
-    root.scrollIntoView({ block: "start" });
+    // An inline briefing refresh should leave the reader at the same position.
+    const refreshingBrief =
+      ui.page === "Overview" &&
+      answers.brief &&
+      root.querySelector('[data-do="brief"]');
+    if (!refreshingBrief) root.scrollIntoView({ block: "start" });
     root.className = "minimal";
     const page = ui.page;
     const title = {
@@ -354,6 +366,8 @@ export default function ({ parentElement, data, setTriggerValue }) {
         ${selectBox("morning", "Morning", data.dates, scope.cutoff, stamp)}</div>`
       }</div>
       ${content()}`;
+    if (refreshingBrief)
+      root.querySelector('[data-do="brief"]').focus({ preventScroll: true });
     root.onclick = (e) => {
       const key = e.target.closest("[data-do]")?.dataset.do;
       const rank =

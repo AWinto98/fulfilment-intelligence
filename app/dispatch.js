@@ -193,12 +193,19 @@ function dispatch(ctx) {
       Math.min(start + 8, queue.length) +
       " / " +
       queue.length;
-    $("rows").replaceChildren();
+    // Keep row elements mounted while selecting or reviewing on the same page.
+    const rows = $("rows");
+    if (rows.dataset.start !== String(start)) {
+      rows.replaceChildren();
+      rows.dataset.start = start;
+    }
     queue.slice(start, start + 8).forEach((o, k) => {
       const j = start + k,
-        b = document.createElement("button");
+        b = rows.children[k] || document.createElement("button");
       b.className = "row" + (j === focus ? " selected" : "");
       b.setAttribute("aria-pressed", String(j === focus));
+      updateRow(b, o);
+      if (b.parentNode) return;
       b.innerHTML = [
         pad(j + 1),
         o.order_id,
@@ -207,10 +214,9 @@ function dispatch(ctx) {
           ? Math.round(o.remaining_hours) + "h"
           : "—",
         o.milestone,
-        reviewed.has(o.order_id) ? "✓" : j === focus ? "→" : "",
       ]
         .map((t) => "<span>" + esc(t) + "</span>")
-        .join("");
+        .join("") + iconPair("→", "✓");
       b.onclick = () => select(j);
       b.oncontextmenu = (e) => {
         e.preventDefault();
@@ -245,13 +251,26 @@ function dispatch(ctx) {
       '</p><div class="small yellow">NEXT CHECK</div><p>' +
       esc(o.action) +
       '</p><button class="action" data-part="review">' +
-      (reviewed.has(o.order_id) ? "✓ Reviewed · Undo" : "Mark reviewed") +
-      "<span>↵</span></button>";
+      '<span></span>' + iconPair("↵", "✓") + "</button>";
+    updateReview(o);
     $("review").onclick = () => toggle(true);
     target(focus);
     if (refocus)
       $("rows").children[focus - start]?.focus({ preventScroll: true });
     if (notify) ctx.select?.(focus + 1);
+  }
+  function updateRow(row, order) {
+    const done = reviewed.has(order.order_id);
+    row.classList.toggle("reviewed", done);
+    row.setAttribute("aria-label", [
+      order.order_id, promised(order.deadline), order.milestone,
+      done ? "Reviewed" : "Unreviewed",
+    ].join(", "));
+  }
+  function updateReview(order) {
+    const done = reviewed.has(order.order_id);
+    $("review").classList.toggle("reviewed", done);
+    $("review").firstElementChild.textContent = done ? "Reviewed · Undo" : "Mark reviewed";
   }
   function toggle(keep = false) {
     const o = queue[focus];
@@ -259,7 +278,8 @@ function dispatch(ctx) {
     reviewed.has(o.order_id)
       ? reviewed.delete(o.order_id)
       : reviewed.add(o.order_id);
-    select(focus, false, false);
+    updateRow($("rows").querySelector(".selected"), o);
+    updateReview(o);
     if (keep) $("review")?.focus({ preventScroll: true });
   }
   function openMenu(x, y) {

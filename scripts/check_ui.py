@@ -84,8 +84,20 @@ def walkthrough(page, port, images):
     click('Overview')
     expect(root).to_contain_text('No eligible orders')
     page.locator('#morning').select_option('2018-05-01T09:00:00')
-    click('Generate morning briefing')
-    expect(root).to_contain_text('morning.queue')
+    page.set_viewport_size({'width': 1280, 'height': 660})
+    brief = page.locator('[data-do="brief"]')
+    for label in ('Generate morning briefing', 'Regenerate briefing'):
+        expect(brief).to_have_text(label)
+        brief.evaluate("el => el.scrollIntoView({block: 'end'})")
+        before = brief.bounding_box()['y']
+        assert root.bounding_box()['y'] < -100
+        previous = brief.element_handle()
+        brief.click()
+        page.wait_for_function('el => !el.isConnected', arg=previous, timeout=5000)
+        expect(root).to_contain_text('morning.queue')
+        after = brief.bounding_box()['y']
+        assert abs(before - after) < 3, (label, before, after)
+    page.set_viewport_size({'width': 1440, 'height': 1024})
     click('Performance')
     expect(root).to_contain_text('87 / 90')
     shot('performance')

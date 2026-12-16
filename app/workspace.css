@@ -462,3 +462,36 @@
     grid-area: 1/4;
   }
 }
+
+/* Crossfade the glyphs only. Reserve the widest glyph's footprint. */
+.icon-pair {
+  display: inline-grid;
+  min-width: 1em;
+  text-align: center;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.icon-pair i {
+  grid-area: 1 / 1;
+  font-style: normal;
+}
+.icon-pair i:last-child,
+.minimal :is(button:hover, button:focus-visible, tr:hover, tr:focus-within, details[open] > summary) .icon-pair i:first-child,
+.terminal .reviewed .icon-pair i:first-child,
+.terminal .row:not(.selected) .icon-pair i:first-child {
+  opacity: 0;
+  filter: blur(2px);
+}
+.minimal :is(button:hover, button:focus-visible, tr:hover, tr:focus-within, details[open] > summary) .icon-pair i:last-child,
+.terminal .reviewed .icon-pair i:last-child {
+  opacity: 1;
+  filter: blur(0);
+}
+.minimal summary { list-style: none; }
+.minimal summary::-webkit-details-marker { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .minimal .icon-pair i,
+  .terminal:not(.still) .icon-pair i {
+    transition: opacity 160ms ease-in-out, filter 180ms ease-out;
+  }
+}
