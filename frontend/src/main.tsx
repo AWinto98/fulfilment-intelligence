@@ -1,3 +1,5 @@
+import { usePower } from "./power";
+import { Morning } from "./Morning";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../app/dispatch.css";
@@ -6,7 +8,6 @@ import "./layout.css";
 import {
   Context,
   pages,
-  stamp,
   type Action,
   type Data,
   type RequestBody,
@@ -59,7 +60,8 @@ function App() {
   const [pending, setPending] = useState<Data["scope"] | null>(null);
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState<Page>(route);
-  const [terminal, setTerminal] = useState(false);
+  const { terminal, enter, exit, reset, switching, shutter, ready } =
+    usePower();
   const [rank, setRank] = useState(1);
   const [earlier, setEarlier] = useState<string | null>(null);
   const [details, setDetails] = useState<Details | null>(null);
@@ -88,7 +90,7 @@ function App() {
   const fail = useCallback(() => {
     setFailed(true);
     setBusy(false);
-    setTerminal(false);
+    reset();
     setData(null);
     setPending(null);
     resetOrder();
@@ -151,15 +153,7 @@ function App() {
     },
     [data],
   );
-  const exit = useCallback(() => {
-    setTerminal(false);
-    window.scrollTo(0, 0);
-  }, []);
-  const enter = useCallback(() => {
-    setTerminal(true);
-    window.scrollTo(0, 0);
-  }, []);
-  useKonami(!!data && !terminal && !busy && page !== "Order", enter);
+  useKonami(!!data && ready && !busy && page !== "Order", enter);
 
   const navigate = useCallback(
     (next: Page) => {
@@ -167,7 +161,7 @@ function App() {
         current.current?.abort();
         setBusy(false);
       }
-      setTerminal(false);
+      reset();
       setPage(next);
       if (next !== "Order" && !(page === "Order" && next === "Risk queue"))
         window.scrollTo(0, 0);
@@ -285,127 +279,119 @@ function App() {
         },
       }}
     >
-      {terminal ? (
-        <div inert={!!pending}>
+      {shutter}
+      {terminal && (
+        <div inert={!!pending || switching}>
           <Terminal exit={exit} reviewed={reviewed} />
         </div>
-      ) : (
-        <div className="minimal">
-          <header>
-            <button className="brand" onClick={() => go("Overview")}>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-                aria-hidden="true"
+      )}
+      <div className="minimal" hidden={terminal} inert={switching}>
+        <header>
+          <button className="brand" onClick={() => go("Overview")}>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 7 12 2 22 7V17L12 22 2 17Z M2 7 12 12 22 7M12 12V22M7 4.5 17 9.5V14" />
+            </svg>
+            Fulfilment
+          </button>
+          <nav aria-label="Workspace">
+            {pages.map((p) => (
+              <button
+                key={p}
+                aria-current={section === p ? "page" : undefined}
+                onClick={() => go(p)}
               >
-                <path d="M2 7 12 2 22 7V17L12 22 2 17Z M2 7 12 12 22 7M12 12V22M7 4.5 17 9.5V14" />
-              </svg>
-              Fulfilment
-            </button>
-            <nav aria-label="Workspace">
-              {pages.map((p) => (
-                <button
-                  key={p}
-                  aria-current={section === p ? "page" : undefined}
-                  onClick={() => go(p)}
-                >
-                  {p}
-                </button>
-              ))}
-            </nav>
-            <div className="source">
-              {data.available_modes.length > 1 ? (
-                <select
-                  aria-label="Data source"
-                  value={mode}
-                  onChange={(e) => switchMode(e.target.value)}
-                >
-                  {data.available_modes.map((m) => (
-                    <option key={m} value={m}>
-                      {labels[m]}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                data.source
-              )}
-            </div>
-          </header>
-          <div className="title split">
-            <h1>{titles[section]}</h1>
-            {section !== "Performance" && (
-              <div className="tools">
-                {scope.capacity !== 100 && (
-                  <button onClick={() => go("Risk queue")}>
-                    {scope.capacity} slots · scenario
-                  </button>
-                )}
-                {data.runs.length > 1 && (
-                  <select
-                    aria-label="Run"
-                    value={scope.run_id}
-                    onChange={(e) => change({ run_id: e.target.value })}
-                  >
-                    {data.runs.map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
-                  </select>
-                )}
-                <select
-                  id="strategy"
-                  aria-label="Ranking strategy"
-                  value={scope.strategy}
-                  onChange={(e) =>
-                    change({
-                      strategy:
-                        e.target.value === "deadline"
-                          ? "deadline"
-                          : "milestone",
-                    })
-                  }
-                >
-                  <option value="deadline">Deadline-first</option>
-                  <option value="milestone">Milestones</option>
-                </select>
-                <select
-                  id="morning"
-                  aria-label="Morning"
-                  value={scope.cutoff}
-                  onChange={(e) => change({ cutoff: e.target.value })}
-                >
-                  {data.dates.map((d) => (
-                    <option key={d} value={d}>
-                      {stamp(d)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                {p}
+              </button>
+            ))}
+          </nav>
+          <div className="source">
+            {data.available_modes.length > 1 ? (
+              <select
+                aria-label="Data source"
+                value={mode}
+                onChange={(e) => switchMode(e.target.value)}
+              >
+                {data.available_modes.map((m) => (
+                  <option key={m} value={m}>
+                    {labels[m]}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              data.source
             )}
           </div>
-          <main key={section} aria-busy={busy}>
-            {pending ? (
-              <div className="empty" role="status">
-                Loading morning data…
-              </div>
-            ) : section === "Overview" ? (
-              <Overview />
-            ) : section === "Risk queue" ? (
-              <Queue />
-            ) : section === "Sellers" ? (
-              <Sellers />
-            ) : section === "Copilot" ? (
-              <Copilot />
-            ) : (
-              <Performance />
-            )}
-          </main>
+        </header>
+        <div className="title split">
+          <h1>{titles[section]}</h1>
+          {section !== "Performance" && (
+            <div className="tools">
+              {scope.capacity !== 100 && (
+                <button onClick={() => go("Risk queue")}>
+                  {scope.capacity} slots · scenario
+                </button>
+              )}
+              {data.runs.length > 1 && (
+                <select
+                  aria-label="Run"
+                  value={scope.run_id}
+                  onChange={(e) => change({ run_id: e.target.value })}
+                >
+                  {data.runs.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </select>
+              )}
+              <select
+                id="strategy"
+                aria-label="Ranking strategy"
+                value={scope.strategy}
+                onChange={(e) =>
+                  change({
+                    strategy:
+                      e.target.value === "deadline" ? "deadline" : "milestone",
+                  })
+                }
+              >
+                <option value="deadline">Deadline-first</option>
+                <option value="milestone">Milestones</option>
+              </select>
+              <Morning
+                id="morning"
+                value={scope.cutoff}
+                dates={data.dates}
+                onChange={(cutoff) => change({ cutoff })}
+              />
+            </div>
+          )}
         </div>
-      )}
+        <main key={section} aria-busy={busy}>
+          {pending ? (
+            <div className="empty" role="status">
+              Loading morning data…
+            </div>
+          ) : section === "Overview" ? (
+            <Overview />
+          ) : section === "Risk queue" ? (
+            <Queue />
+          ) : section === "Sellers" ? (
+            !terminal && <Sellers />
+          ) : section === "Copilot" ? (
+            <Copilot />
+          ) : (
+            <Performance />
+          )}
+        </main>
+      </div>
       {busy && (!pending || terminal) && (
         <div className="progress" role="status" aria-label="Loading evidence" />
       )}

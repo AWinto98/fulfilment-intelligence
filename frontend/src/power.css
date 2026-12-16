@@ -1,0 +1,158 @@
+/* The shutter covers the viewport even if the dashboard is scrolled. */
+.shutter {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  pointer-events: all;
+  background: #080906;
+}
+.shutter::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #ffffcc;
+  box-shadow: 0 0 9px 2px #faff3977;
+}
+.terminal .boot {
+  min-height: 0;
+}
+.terminal .boot .boot-log {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--dim);
+  letter-spacing: 0.025em;
+}
+.terminal .boot-log div:last-child {
+  color: var(--y);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shutter {
+    animation: shut 330ms ease-in both;
+  }
+  .shutter::after {
+    animation: beam 330ms ease-in both;
+  }
+  .shutter.restoring {
+    animation: shut 275ms ease-out reverse both;
+    pointer-events: none;
+  }
+  .shutter.restoring::after {
+    animation: beam 275ms ease-out reverse both;
+  }
+  #workspace:has(.shutter:not(.restoring))::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 109;
+    pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 3px, #0b0b0b22 3px 4px);
+    animation: tear 155ms steps(5) both;
+  }
+  .terminal:not(.still) .boot-log div {
+    animation: print-line 0.13s steps(3) both;
+  }
+  .terminal .boot-log div:nth-child(2) {
+    animation-delay: 0.4s;
+  }
+  .terminal .boot-log div:nth-child(3) {
+    animation-delay: 0.9s;
+  }
+  .terminal.rebuilding:not(.still) .layout section {
+    animation: rebuild 270ms steps(8, end) both;
+  }
+  .terminal.rebuilding .layout section:nth-child(2) {
+    animation-delay: 55ms;
+  }
+  .terminal.rebuilding .layout section:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .terminal.rebuilding .layout section:nth-child(4) {
+    animation-delay: 165ms;
+  }
+}
+@keyframes shut {
+  0%,
+  25% {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 0,
+      0 0,
+      0 100%,
+      100% 100%,
+      100% 100%,
+      0 100%
+    );
+  }
+  73%,
+  100% {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 50%,
+      0 50%,
+      0 50%,
+      100% 50%,
+      100% 100%,
+      0 100%
+    );
+  }
+}
+@keyframes beam {
+  0%,
+  60% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  72% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  95% {
+    opacity: 1;
+    transform: scaleX(0.005);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+@keyframes tear {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+    backdrop-filter: contrast(1.6) grayscale(1);
+    clip-path: inset(23% 0 52%);
+  }
+  70% {
+    opacity: 1;
+    backdrop-filter: contrast(1.8) blur(1px);
+    clip-path: inset(43% 0 12%);
+  }
+}
+@keyframes print-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes rebuild {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.3;
+    transform: translateY(-3px);
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+    transform: none;
+  }
+}

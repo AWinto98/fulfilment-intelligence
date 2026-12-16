@@ -1,3 +1,4 @@
+import { Morning } from "./Morning";
 import { useEffect, useRef } from "react";
 import { useWorkspace, Icon, day, Evidence } from "./shared";
 import { QueueTable } from "./Queue";
@@ -15,23 +16,17 @@ const rate = (value: number | null) =>
 
 function EarlierSelector() {
   const { data, earlier, setEarlier, busy } = useWorkspace();
-  return data.earlierDates.length ? (
-    <label>
-      Compare with &nbsp;
-      <select
+  return earlier ? (
+    <div className="tools">
+      <span>Compare with</span>
+      <Morning
         id="earlier"
-        aria-label="Earlier morning"
+        value={earlier}
+        dates={data.earlierDates}
+        onChange={setEarlier}
         disabled={busy}
-        value={earlier ?? ""}
-        onChange={(event) => setEarlier(event.target.value)}
-      >
-        {data.earlierDates.map((date) => (
-          <option key={date} value={date}>
-            {day(date)}
-          </option>
-        ))}
-      </select>
-    </label>
+      />
+    </div>
   ) : (
     <span className="sm">No earlier morning available.</span>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   useWorkspace,
   Icon,
@@ -16,7 +16,7 @@ export function QueueTable({
   rows: Order[];
   full?: boolean;
 }) {
-  const { open, busy } = useWorkspace();
+  const { open, busy, rank, page } = useWorkspace();
   return (
     <div className="order-list">
       <div className="scroll">
@@ -43,6 +43,14 @@ export function QueueTable({
               <tr
                 key={o.rank}
                 data-open={o.rank}
+                aria-current={
+                  page === "Order" && rank === o.rank ? "true" : undefined
+                }
+                className={
+                  page === "Order" && rank === o.rank
+                    ? "is-selected"
+                    : undefined
+                }
                 onClick={(e) => {
                   if (
                     !(
@@ -93,6 +101,7 @@ export function Queue() {
     policy,
     sellerName,
     go,
+    open,
     change,
     ask,
     busy,
@@ -102,6 +111,9 @@ export function Queue() {
   const [capacity, setCapacity] = useState(data.scope.capacity);
   const [closing, setClosing] = useState(false);
   const panel = useRef<HTMLDialogElement>(null);
+  const queue = useRef<HTMLDivElement>(null);
+  const originScroll = useRef(0);
+  const wasShowing = useRef(false);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -112,12 +124,26 @@ export function Queue() {
     setCapacity(data.scope.capacity);
   }, [scopeKey, data.scope.capacity]);
   const showing = page === "Order";
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = panel.current;
-    if (showing && dialog && !dialog.open) dialog.showModal();
+    if (showing && dialog && !dialog.open) {
+      originScroll.current = window.scrollY;
+      wasShowing.current = true;
+      dialog.showModal();
+    }
     if (!showing) {
       dialog?.close();
       setClosing(false);
+      if (wasShowing.current) {
+        wasShowing.current = false;
+        requestAnimationFrame(() => {
+          if (!queue.current) return;
+          window.scrollTo({ top: originScroll.current, behavior: "instant" });
+          queue.current
+            ?.querySelector<HTMLButtonElement>(`[data-open="${rank}"] .alias`)
+            ?.focus({ preventScroll: true });
+        });
+      }
     }
     return () => {
       if (dismissTimer.current) clearTimeout(dismissTimer.current);
@@ -144,10 +170,51 @@ export function Queue() {
     offset,
     Math.max(0, Math.ceil(matches.length / 15) - 1) * 15,
   );
+  const selectedIndex = matches.findIndex((o) => o.rank === rank);
+  const move = (direction: number) => {
+    const next = matches[selectedIndex + direction];
+    if (!next || closing) return;
+    setOffset(Math.floor((selectedIndex + direction) / 15) * 15);
+    panel.current
+      ?.querySelector<HTMLButtonElement>(".back")
+      ?.focus({ preventScroll: true });
+    open(next.rank);
+    panel.current?.scrollTo({ top: 0, behavior: "instant" });
+  };
+  useEffect(() => {
+    if (!showing || closing || selectedIndex < 0) return;
+    const selectedOffset = Math.floor(selectedIndex / 15) * 15;
+    if (safeOffset !== selectedOffset) {
+      setOffset(selectedOffset);
+      return;
+    }
+    const row = queue.current?.querySelector<HTMLElement>(
+      `[data-open="${rank}"]`,
+    );
+    const scroll = row?.closest<HTMLElement>(".scroll");
+    if (!row || !scroll || !matchMedia("(min-width: 1100px)").matches) return;
+    // Width changes during the transition can wrap milestones onto another line.
+    function reveal() {
+      const bounds = row!.getBoundingClientRect();
+      const viewport = scroll!.getBoundingClientRect();
+      if (bounds.bottom > viewport.bottom)
+        scroll!.scrollTop += bounds.bottom - viewport.bottom;
+      else if (bounds.top < viewport.top)
+        scroll!.scrollTop -= viewport.top - bounds.top;
+      const visible = row!.getBoundingClientRect();
+      if (visible.bottom > innerHeight)
+        window.scrollBy(0, visible.bottom - innerHeight + 12);
+      else if (visible.top < 0) window.scrollBy(0, visible.top - 12);
+    }
+    const observer = new ResizeObserver(reveal);
+    observer.observe(scroll);
+    reveal();
+    return () => observer.disconnect();
+  }, [showing, closing, rank, safeOffset, selectedIndex]);
   const selected = data.orders.find((o) => o.rank === rank);
   const model = details?.explanation;
   return (
-    <>
+    <div ref={queue} className="queue-workspace">
       <div className="split hint">
         <form
           className="tools"
@@ -231,6 +298,20 @@ export function Queue() {
         ref={panel}
         className={`queue-panel${closing ? " is-closing" : ""}`}
         aria-labelledby="order-panel-title"
+        onKeyDown={(e) => {
+          if (
+            e.altKey ||
+            e.ctrlKey ||
+            e.metaKey ||
+            (e.target instanceof Element &&
+              e.target.closest("input, textarea, select, [contenteditable]"))
+          )
+            return;
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            move(e.key === "ArrowUp" ? -1 : 1);
+          }
+        }}
         onCancel={(e) => {
           e.preventDefault();
           close();
@@ -240,26 +321,74 @@ export function Queue() {
           <button className="back" onClick={close} autoFocus>
             <Icon from="←" to="⟵" /> Return to queue
           </button>
-          <span className="sm">Esc to close</span>
+          <div className="queue-navigation">
+            <button
+              aria-label="Previous order"
+              disabled={selectedIndex <= 0 || closing}
+              onClick={() => move(-1)}
+            >
+              ↑
+            </button>
+            <button
+              aria-label="Next order"
+              disabled={
+                selectedIndex < 0 ||
+                selectedIndex >= matches.length - 1 ||
+                closing
+              }
+              onClick={() => move(1)}
+            >
+              ↓
+            </button>
+            <span className="sm">Esc to close</span>
+          </div>
         </div>
-        <h2 id="order-panel-title" className="queue-panel-title">
+        <h2
+          aria-live="polite"
+          id="order-panel-title"
+          className="queue-panel-title"
+        >
           Order O{rank}
         </h2>
         {selected ? (
           <>
-            <div className="grid">
+            <div className="grid" key={selected.rank}>
               <div className="stack">
                 <h2>
                   Rank {selected.rank} · {selected.milestone}
                 </h2>
                 <p>{selected.reason}</p>
-                <p>
-                  Approved · {stamp(selected.approved_at)}
-                  <br />
-                  Carrier handoff · {stamp(selected.handoff_at)}
-                  <br />
-                  Deadline (exclusive) · {stamp(selected.deadline)}
-                </p>
+                <ol
+                  className="delivery-timeline"
+                  aria-label="Delivery timeline"
+                >
+                  {[
+                    {
+                      label: "Approved",
+                      value: selected.approved_at,
+                      kind: selected.approved_at ? "recorded" : "missing",
+                    },
+                    {
+                      label: "Carrier handoff",
+                      value: selected.handoff_at,
+                      kind: selected.handoff_at ? "recorded" : "missing",
+                    },
+                    {
+                      label: "Deadline (exclusive)",
+                      value: selected.deadline,
+                      kind: "deadline",
+                    },
+                  ].map((step, index) => (
+                    <li
+                      key={step.label}
+                      className={step.kind}
+                      style={{ animationDelay: `${index * 80}ms` }}
+                    >
+                      <span>{step.label}</span>
+                      <small>{stamp(step.value)}</small>
+                    </li>
+                  ))}
+                </ol>
                 <p>
                   {selected.remaining_hours.toFixed(1)} hours left ·{" "}
                   {selected.seller_count} linked seller
@@ -285,8 +414,12 @@ export function Queue() {
                       Uncalibrated score {model.score.toFixed(4)} ·
                       Contributions in log-odds
                     </p>
-                    {model.factors.map((f) => (
-                      <p key={f.feature}>
+                    {model.factors.map((f, index) => (
+                      <p
+                        className="risk-factor"
+                        key={f.feature}
+                        style={{ animationDelay: `${index * 65}ms` }}
+                      >
                         {f.feature} · {f.contribution.toFixed(3)}
                         <br />
                         <span className="sm">{f.description}</span>
@@ -332,6 +465,6 @@ export function Queue() {
           <div className="empty">No eligible order in this snapshot.</div>
         )}
       </dialog>
-    </>
+    </div>
   );
 }

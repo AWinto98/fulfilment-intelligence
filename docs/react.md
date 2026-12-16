@@ -29,8 +29,9 @@ Use the header selector or open [Historical replay](http://127.0.0.1:5173/?mode=
 ## Walkthrough
 
 - On 1 May 2018, compare the synthetic 100 of 120 with the historical 100 of 2,650. The queues share 80 orders across strategies in the demo and three in the original historical run.
+- Step between available mornings with the arrows. Click the date to open a calendar, then click the month heading to jump to another month or year. Unavailable days are disabled. Escape dismisses the calendar.
 - Generate and regenerate the briefing at the bottom of Overview. The result appears in place.
-- Open Risk queue, change capacity, filter by milestone and inspect an order. Escape closes the side panel. The queue keeps its filter and page. Order aliases refer to ranks within the selection.
+- Open Risk queue, change capacity, filter by milestone and inspect an order. Use Up and Down to move through matching orders across pages. The timeline distinguishes missing records from observed milestones. Escape closes the side panel and returns focus to the selected row. Order aliases refer to ranks within the selection.
 - Open the representative seller from the order, compare an earlier morning and investigate in Copilot. Drafts require human review and stay in the browser. The policy examples are synthetic in both modes. A changed run, morning, rule or capacity discards evidence, drafts and review marks.
 - Performance shows the fixed historical comparison and offline evaluation. Changing capacity does not recompute the benchmark. History supports manual date selection. Automated playback remains separate.
 

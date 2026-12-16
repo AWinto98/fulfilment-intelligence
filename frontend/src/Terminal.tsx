@@ -1,3 +1,4 @@
+import { wireSound } from "./signal";
 import { useEffect, useRef } from "react";
 import mount from "../../app/dispatch.js";
 import { promised, useWorkspace } from "./shared";
@@ -40,7 +41,35 @@ export function Terminal({
       icons,
     );
     intro.current = false;
-    return dispose;
+    const node = root.current!;
+    const removeSound = wireSound(node);
+    const boot = node.querySelector<HTMLElement>("[data-part=boot]")!;
+    const log = document.createElement("div");
+    log.className = "boot-log";
+    for (const line of [
+      "> LOCAL LINK   /   " + data.source.toUpperCase(),
+      "> " +
+        data.scope.cutoff.slice(0, 10) +
+        "   /   " +
+        orders.length +
+        " ORDERS",
+      "> QUEUE READY _",
+    ]) {
+      const item = document.createElement("div");
+      item.textContent = line;
+      log.append(item);
+    }
+    boot.querySelector(".load")!.before(log);
+    const observer = new MutationObserver(() =>
+      node.classList.toggle("rebuilding", boot.hidden),
+    );
+    observer.observe(boot, { attributes: true, attributeFilter: ["hidden"] });
+    return () => {
+      observer.disconnect();
+      node.classList.remove("rebuilding");
+      removeSound?.();
+      dispose();
+    };
   }, [data, rank, reviewed, change, exit, sellerName]);
   return <div ref={root} />;
 }
@@ -65,7 +94,9 @@ export function useKonami(enabled: boolean, activate: () => void) {
         e.metaKey ||
         e.isComposing ||
         (el instanceof HTMLElement &&
-          (el.isContentEditable || el.matches("input,textarea,select")))
+          (el.isContentEditable ||
+            el.matches("input,textarea,select") ||
+            el.closest(".calendar")))
       ) {
         pattern = "";
         return;
