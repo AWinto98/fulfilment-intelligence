@@ -1,0 +1,67 @@
+html {
+  scrollbar-gutter: stable;
+}
+#workspace .terminal {
+  min-height: 100vh;
+}
+.minimal .source select {
+  font-size: 14px;
+}
+.minimal .meter div {
+  min-width: 1px;
+}
+.minimal .tools select {
+  min-width: 0;
+}
+.minimal [aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: progress;
+}
+.progress {
+  height: 2px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: #191a19;
+  z-index: 99;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .minimal main {
+    animation: appear 165ms ease-out;
+  }
+  .minimal article.status {
+    animation: appear 180ms ease-out;
+  }
+  .progress {
+    animation: progress 1.3s infinite ease-in-out;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 400px) {
+  .minimal header {
+    gap: 6px 0;
+  }
+  .minimal .source select {
+    font-size: 13px;
+  }
+  .minimal nav {
+    margin-top: 9px;
+  }
+}

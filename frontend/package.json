@@ -1,0 +1,21 @@
+{
+  "name": "fulfilment-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "contracts": "cd .. && PYTHONPATH=src:. .venv/bin/python -c 'from app.web import create_app; import json; print(json.dumps(create_app().openapi()))' | frontend/node_modules/.bin/openapi-typescript -o frontend/src/api.d.ts"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

@@ -68,3 +68,7 @@ Thumbs.db
 /mlruns/
 /mlartifacts/
 /mlflow.db*
+
+# React client
+/frontend/node_modules/
+/frontend/*.tsbuildinfo
