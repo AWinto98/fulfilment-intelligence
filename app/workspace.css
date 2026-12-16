@@ -1,0 +1,464 @@
+.minimal {
+  background: white;
+  color: #191a19;
+  font:
+    16px/1.45 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  min-height: 100vh;
+}
+#workspace * {
+  box-sizing: border-box;
+}
+.minimal {
+  --muted: #666b68;
+  --line: #e6e8e6;
+  width: min(84%, 1240px);
+  margin: auto;
+  padding-bottom: 60px;
+}
+.minimal button,
+.minimal select,
+.minimal input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 7px 0;
+  border-radius: 0;
+}
+.minimal input {
+  cursor: text;
+}
+.minimal button:hover,
+.minimal select:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.minimal :focus-visible {
+  outline: 2px solid #3a6961;
+  outline-offset: 3px;
+}
+.minimal :disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.minimal header,
+.minimal nav,
+.minimal .row,
+.minimal .tools,
+.minimal .split,
+.minimal .brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.minimal .split,
+.minimal header {
+  justify-content: space-between;
+}
+.minimal header {
+  height: 94px;
+  font-size: 15px;
+}
+.minimal .brand {
+  gap: 10px;
+  letter-spacing: -0.7px;
+  font-weight: 600;
+  font-size: 20px;
+}
+.minimal nav {
+  gap: clamp(14px, 2.3vw, 34px);
+  color: var(--muted);
+}
+.minimal nav [aria-current="page"] {
+  font-weight: 600;
+  color: #131514;
+}
+.minimal .muted,
+.minimal small,
+.minimal .source {
+  color: var(--muted);
+}
+.minimal .title {
+  margin: 43px 0 42px;
+  flex-wrap: wrap;
+}
+.minimal h1,
+.minimal h2,
+.minimal h3,
+.minimal p {
+  margin: 0;
+}
+.minimal h1 {
+  font-size: clamp(32px, 3.3vw, 46px);
+  letter-spacing: -0.052em;
+  font-weight: 550;
+  line-height: 1.12;
+}
+.minimal h2 {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+  font-weight: 550;
+}
+.minimal h3 {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+  font-weight: 550;
+}
+.minimal .tools {
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+.minimal select {
+  appearance: auto;
+  max-width: 100%;
+}
+.minimal .hero {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+  padding: 9px 0 42px;
+}
+.minimal .value {
+  font-size: clamp(62px, 6.2vw, 96px);
+  line-height: 1.14;
+  letter-spacing: -0.066em;
+  margin-bottom: 7px;
+}
+.minimal .value span {
+  color: #9b9e9b;
+  font-weight: 300;
+}
+.minimal .meter {
+  height: 14px;
+  background: #e8eae8;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.minimal .meter div {
+  background: #181a19;
+  height: 100%;
+}
+.minimal .hint {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 14px;
+  flex-wrap: wrap;
+}
+.minimal .section {
+  margin: 34px 0 12px;
+  flex-wrap: wrap;
+}
+.minimal .scroll {
+  overflow: auto;
+}
+.minimal table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+}
+.minimal th,
+.minimal td {
+  padding: 14px 18px 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.minimal th,
+.minimal .sm {
+  font-size: 14px;
+  color: var(--muted);
+}
+.minimal td:last-child,
+.minimal th:last-child {
+  text-align: right;
+  padding-right: 3px;
+}
+.minimal td:first-child {
+  color: var(--muted);
+  width: 9%;
+}
+.minimal td button {
+  padding: 2px 0;
+}
+.minimal .alias {
+  font:
+    15px Menlo,
+    monospace;
+  color: #151715;
+}
+.minimal tr[data-open] {
+  cursor: pointer;
+}
+.minimal tr[data-open]:hover,
+.minimal tr.active {
+  background: #f5f6f4;
+}
+.minimal .reason {
+  white-space: normal;
+  min-width: 220px;
+  max-width: 360px;
+  font-size: 14px;
+}
+.minimal .solid,
+.minimal .outline,
+.minimal input,
+.minimal .boxed {
+  padding: 10px 15px;
+  border: 1px solid #d8dbd8;
+  border-radius: 5px;
+  font-size: 15px;
+}
+.minimal .solid {
+  background: #181a19;
+  color: #fff;
+  border-color: #181a19;
+}
+.minimal .solid:hover {
+  background: #393c39;
+  text-decoration: none;
+}
+.minimal .outline:hover {
+  background: #f7f8f6;
+  text-decoration: none;
+}
+.minimal .band {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 23px;
+}
+.minimal .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 38px;
+}
+.minimal .stack > * + * {
+  margin-top: 14px;
+}
+.minimal .reading {
+  max-width: 820px;
+}
+.minimal .status {
+  padding: 18px 22px;
+  background: #f5f6f4;
+  margin: 22px 0;
+}
+.minimal .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.minimal details {
+  margin-top: 14px;
+}
+.minimal summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.minimal .fact {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.minimal code {
+  font:
+    12px Menlo,
+    monospace;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.minimal .pending {
+  pointer-events: none;
+  opacity: 0.55;
+}
+.minimal .loading {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  background: #181a19;
+  color: white;
+  z-index: 8;
+}
+.minimal .empty {
+  padding: 48px 0;
+  border-block: 1px solid var(--line);
+}
+.minimal .number {
+  font-size: 38px;
+  letter-spacing: -0.04em;
+}
+.minimal .back {
+  margin-bottom: 24px;
+  font-size: 15px;
+}
+.minimal .source {
+  max-width: 175px;
+  font-size: 14px;
+}
+@media (max-width: 1050px) {
+  .minimal {
+    width: 92%;
+  }
+  .minimal header {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 24px;
+  }
+  .minimal nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .minimal .title {
+    margin: 32px 0;
+  }
+  .minimal .hero {
+    gap: 22px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .minimal .tools {
+    gap: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .minimal .hero,
+  .minimal .grid {
+    grid-template-columns: 1fr;
+  }
+  .minimal .title {
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .minimal .hint {
+    gap: 9px;
+  }
+  .minimal .hero {
+    padding-bottom: 24px;
+  }
+  .minimal .section {
+    margin-top: 24px;
+    gap: 8px;
+  }
+  .minimal .tools {
+    font-size: 14px;
+  }
+  .minimal .brand {
+    font-size: 18px;
+  }
+  .minimal header {
+    gap: 14px;
+  }
+  .minimal .source {
+    max-width: 138px;
+  }
+  .minimal .row {
+    flex-wrap: wrap;
+  }
+  .minimal .split {
+    flex-wrap: wrap;
+  }
+  .minimal nav {
+    gap: 20px;
+  }
+  .minimal .section h2 {
+    font-size: 21px;
+  }
+  .minimal .scroll {
+    font-size: 14px;
+  }
+  .minimal .sm {
+    font-size: 13px;
+  }
+  .minimal .actions button {
+    text-align: left;
+  }
+  .minimal .solid,
+  .minimal .outline {
+    padding: 9px 11px;
+  }
+}
+#workspace.terminal {
+  min-height: 100vh;
+}
+.terminal .shell {
+  padding-bottom: 30px;
+}
+.terminal .map {
+  max-height: 180px;
+  overflow-y: auto;
+}
+.terminal [data-part="exit"] {
+  border: 1px solid var(--y);
+  padding: 8px 12px;
+}
+.terminal [data-part="exit"]:hover {
+  color: #090a08;
+}
+.terminal header .flex:last-child .dim {
+  display: inline;
+}
+.terminal header .flex:last-child {
+  flex-wrap: wrap;
+}
+.terminal header .flex:last-child button {
+  white-space: nowrap;
+}
+.terminal .boot {
+  position: fixed;
+}
+.terminal .step {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .minimal nav {
+    gap: 3px;
+    justify-content: space-between;
+    font-size: 13px;
+    letter-spacing: -0.03em;
+    flex-wrap: wrap;
+  }
+  .minimal .order-list table,
+  .minimal .order-list tbody {
+    display: block;
+  }
+  .minimal .order-list thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .minimal .order-list tr {
+    display: grid;
+    grid-template-columns: 30px 1fr auto 14px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .minimal .order-list td {
+    padding: 3px 0;
+    border: none;
+    white-space: normal;
+    width: auto;
+  }
+  .minimal .order-list td:nth-child(3) {
+    text-align: right;
+  }
+  .minimal .order-list td:nth-child(3):before {
+    content: "By ";
+  }
+  .minimal .order-list td:nth-child(4),
+  .minimal .order-list td.reason,
+  .minimal .order-list td:nth-last-child(2) {
+    grid-column: 2/5;
+    color: var(--muted);
+  }
+  .minimal .order-list td:last-child {
+    grid-area: 1/4;
+  }
+}

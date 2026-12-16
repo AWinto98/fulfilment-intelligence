@@ -1,0 +1,653 @@
+.terminal * {
+  box-sizing: border-box;
+}
+.terminal {
+  --y: #faff39;
+  --ink: #090a08;
+  --dim: #a8aa92;
+  --line: #454735;
+  margin: 0;
+  background: var(--ink);
+  color: #eeeece;
+  font:
+    14px Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.01em;
+}
+.terminal button {
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  font: inherit;
+  padding: 0;
+}
+.terminal button:hover,
+.terminal button:focus-visible {
+  background: var(--y);
+  color: var(--ink);
+  outline: none;
+}
+.terminal button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.terminal .shell {
+  width: min(94%, 1500px);
+  margin: auto;
+  padding: 20px 0 24px;
+}
+.terminal .flex,
+.terminal .between,
+.terminal header,
+.terminal footer,
+.terminal .bar,
+.terminal .stat,
+.terminal .row,
+.terminal .controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.terminal .between,
+.terminal header,
+.terminal footer,
+.terminal .bar {
+  justify-content: space-between;
+}
+.terminal .yellow,
+.terminal .bar,
+.terminal .logo,
+.terminal header,
+.terminal footer {
+  color: var(--y);
+}
+.terminal .dim {
+  color: var(--dim);
+}
+.terminal .small,
+.terminal header,
+.terminal footer,
+.terminal .bar,
+.terminal .controls {
+  font-size: 12px;
+  letter-spacing: 0.055em;
+}
+.terminal header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.terminal header button,
+.terminal footer button,
+.terminal .controls button {
+  padding: 5px 7px;
+}
+.terminal .dot {
+  display: inline-block;
+  background: var(--y);
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 9px #faff3970;
+}
+.terminal .logo {
+  width: min(48vw, 525px);
+  display: block;
+  filter: drop-shadow(0 0 8px #eeee3318);
+}
+.terminal .hero {
+  padding: 25px 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.terminal .truck {
+  width: min(27vw, 320px);
+  color: var(--y);
+}
+.terminal .speed {
+  animation: dispatch-run 1s steps(6) infinite;
+}
+.terminal .road {
+  animation: dispatch-roll 0.45s linear infinite;
+}
+@keyframes dispatch-run {
+  50% {
+    transform: translateX(5px);
+  }
+}
+@keyframes dispatch-roll {
+  to {
+    stroke-dashoffset: 10;
+  }
+}
+.terminal .hero .dim {
+  letter-spacing: 0.13em;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.terminal .date {
+  text-align: right;
+  line-height: 1.8;
+}
+.terminal .date strong {
+  display: block;
+  font-size: 23px;
+  font-weight: 400;
+}
+.terminal .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(365px, 1fr);
+  gap: 14px;
+}
+.terminal section {
+  border: 1px solid var(--line);
+  background: #0d0e0a;
+  min-width: 0;
+}
+.terminal .bar {
+  border-bottom: 1px solid var(--line);
+  padding: 0 17px;
+  height: 40px;
+  background: #16170f;
+  font-weight: 600;
+}
+.terminal .bar span {
+  font-weight: 400;
+}
+.terminal .bar em {
+  font-style: normal;
+  color: #949674;
+  margin-right: 9px;
+}
+.terminal .content {
+  padding: 18px 20px;
+}
+.terminal .map {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 4px;
+}
+.terminal .map button {
+  height: 17px;
+  background: #292b1e;
+  border: 1px solid #4a4c37;
+}
+.terminal .map .lit {
+  background: var(--y);
+  border-color: var(--y);
+}
+.terminal .map .other {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 3px,
+    var(--y) 3px 5px
+  );
+  border-color: var(--y);
+}
+.terminal .map button:hover,
+.terminal .map .target {
+  background: white;
+  outline: 1px solid #fff;
+  outline-offset: 1px;
+  border-color: #fff;
+}
+.terminal .legend {
+  margin-top: 16px;
+  color: var(--dim);
+  display: flex;
+  gap: 24px;
+  font-size: 12px;
+}
+.terminal .legend i {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border: 1px solid #777958;
+  margin-right: 7px;
+}
+.terminal .legend i.lit {
+  background: var(--y);
+}
+.terminal .legend .other {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 2px,
+    var(--y) 2px 3px
+  );
+}
+.terminal .stat {
+  justify-content: space-between;
+}
+.terminal .stat .logo {
+  width: 125px;
+}
+.terminal .stat .num {
+  font-size: 25px;
+  color: var(--dim);
+  margin-left: 10px;
+  align-self: flex-end;
+}
+.terminal .controls {
+  gap: 0;
+  border: 1px solid var(--line);
+}
+.terminal .controls button {
+  padding: 7px 12px;
+  font-size: 15px;
+}
+.terminal .controls b {
+  color: var(--y);
+  padding: 0 6px;
+  font-weight: 400;
+}
+.terminal .options {
+  display: flex;
+  margin-top: 17px;
+  gap: 7px;
+}
+.terminal .options button,
+.terminal .action {
+  flex: 1;
+  border: 1px solid var(--line);
+  padding: 10px 7px;
+  font-size: 13px;
+}
+.terminal .options .active,
+.terminal .action {
+  background: var(--y);
+  color: var(--ink);
+  border-color: var(--y);
+  font-weight: bold;
+}
+.terminal .options .active:hover,
+.terminal .action:hover {
+  background: #fff;
+}
+.terminal .note {
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 14px;
+}
+.terminal .list {
+  padding: 0 10px 10px;
+}
+.terminal .row {
+  display: grid;
+  grid-template-columns: 58px 1fr 1.05fr 0.8fr 1.2fr 25px;
+  width: 100%;
+  text-align: left;
+  padding: 0 12px;
+  height: 39px;
+  border-bottom: 1px solid #292b20;
+  gap: 6px;
+}
+.terminal .row.labels {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  height: 36px;
+}
+.terminal .row.selected {
+  background: var(--y);
+  color: #0b0c06;
+  font-weight: bold;
+}
+.terminal .row:not(.selected):hover {
+  background: #2e3015;
+  color: var(--y);
+}
+.terminal .row span:last-child {
+  text-align: right;
+}
+.terminal .pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.terminal .pager button {
+  padding: 4px 8px;
+  border: 1px solid #515238;
+}
+.terminal .pager button:disabled,
+.terminal .controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.terminal .inside {
+  padding: 18px 21px;
+}
+.terminal .order {
+  color: var(--y);
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: -0.04em;
+}
+.terminal .timeline {
+  margin: 13px 0 16px;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 12px;
+}
+.terminal .step {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  position: relative;
+  min-height: 34px;
+  font-size: 13px;
+}
+.terminal .step:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--y);
+  background: #0d0e0a;
+  z-index: 1;
+}
+.terminal .step:first-child:before {
+  background: var(--y);
+}
+.terminal .step:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 18px;
+  height: 34px;
+  border-left: 1px solid #737543;
+}
+.terminal .step span {
+  margin-left: auto;
+  color: var(--dim);
+}
+.terminal .inside p {
+  line-height: 1.5;
+  margin: 8px 0 14px;
+  font-size: 14px;
+}
+.terminal .action {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 13px;
+}
+.terminal footer {
+  padding-top: 14px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.terminal kbd {
+  font: inherit;
+  border: 1px solid #66684b;
+  padding: 2px 5px;
+  margin-right: 5px;
+  color: #efefd3;
+}
+.terminal .menu {
+  position: fixed;
+  z-index: 4;
+  border: 1px solid var(--y);
+  padding: 5px;
+  background: #11120d;
+  box-shadow: 6px 6px #000;
+}
+.terminal .menu button {
+  display: block;
+  padding: 11px 14px;
+  text-align: left;
+  width: 100%;
+}
+.terminal .boot {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: #080906;
+  display: grid;
+  place-content: center;
+  gap: 25px;
+  color: var(--y);
+  overflow: hidden;
+  cursor: pointer;
+}
+.terminal .boot[hidden] {
+  display: none;
+}
+.terminal .boot .logo {
+  width: min(76vw, 670px);
+  animation: dispatch-tracking 1.55s steps(2) both;
+}
+.terminal .boot:after {
+  content: "";
+  position: absolute;
+  inset: -50% 0;
+  background:
+    repeating-linear-gradient(0deg, #fff1 0 1px, transparent 1px 4px),
+    linear-gradient(transparent 46%, #fff2 49%, transparent 51%);
+  animation: dispatch-sweep 1.5s linear both;
+  pointer-events: none;
+}
+.terminal .load {
+  height: 7px;
+  background: var(--y);
+  transform-origin: left;
+  animation: dispatch-load 1.45s steps(22) both;
+}
+@keyframes dispatch-sweep {
+  from {
+    transform: translateY(-36%);
+  }
+  to {
+    transform: translateY(36%);
+  }
+}
+@keyframes dispatch-tracking {
+  0%,
+  9% {
+    transform: scaleY(0.05) skew(-19deg);
+    filter: drop-shadow(15px 0 #ee4177);
+  }
+  11%,
+  23%,
+  61% {
+    transform: translateX(-5px) skew(8deg);
+    filter: drop-shadow(7px 2px #12b7cc) drop-shadow(-6px 0 #ef4077);
+  }
+  26%,
+  60%,
+  66%,
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes dispatch-load {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.terminal:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, #0000000d 3px 4px);
+  z-index: 6;
+}
+.terminal.still:after {
+  display: none;
+}
+.terminal.still * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .terminal * {
+    animation: none !important;
+  }
+}
+@media (max-width: 1000px) {
+  .terminal .layout {
+    grid-template-columns: 1fr;
+  }
+  .terminal .truck {
+    display: none;
+  }
+  .terminal .row {
+    font-size: 13px;
+  }
+  .terminal .date strong {
+    font-size: 18px;
+  }
+  .terminal .legend {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .terminal .small,
+  .terminal header,
+  .terminal footer,
+  .terminal .bar {
+    font-size: 11px;
+  }
+}
+@media (max-width: 640px) {
+  .terminal header .dim,
+  .terminal .hide,
+  .terminal .row span:nth-child(5) {
+    display: none;
+  }
+  .terminal .row {
+    grid-template-columns: 40px 1fr 1fr 0.8fr 18px;
+  }
+  .terminal .hero {
+    display: block;
+  }
+  .terminal .hero .logo {
+    width: 90%;
+  }
+  .terminal .date {
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 12px;
+  }
+  .terminal .bar {
+    padding: 0 9px;
+  }
+  .terminal .map {
+    gap: 2px;
+  }
+  .terminal .map button {
+    height: 13px;
+  }
+  .terminal .content {
+    padding: 14px 10px;
+  }
+  .terminal .stat .logo {
+    width: 90px;
+  }
+  .terminal .stat .num {
+    font-size: 16px;
+  }
+  .terminal .controls button {
+    padding: 5px 8px;
+  }
+  .terminal .note {
+    line-height: 1.6;
+  }
+  .terminal .legend {
+    font-size: 11px;
+  }
+  .terminal .row {
+    padding: 0 5px;
+  }
+  .terminal .pager {
+    gap: 4px;
+  }
+  .terminal .hero .dim {
+    font-size: 10px;
+  }
+  .terminal .inside {
+    padding: 16px;
+  }
+  .terminal .step {
+    font-size: 12px;
+  }
+}
+
+.terminal {
+  position: relative;
+  min-height: 720px;
+}
+.terminal [hidden] {
+  display: none !important;
+}
+.terminal .shell {
+  width: min(94%, 1500px);
+}
+.terminal .order {
+  overflow-wrap: anywhere;
+  font-size: 22px;
+}
+.terminal .row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.terminal .boot {
+  position: absolute;
+  min-height: 600px;
+}
+.terminal .menu {
+  max-width: calc(100vw - 16px);
+}
+.terminal .map-note {
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 12px;
+}
+.terminal .empty {
+  padding: 28px 12px;
+  color: var(--dim);
+}
+.terminal .map-placeholder {
+  height: 17px;
+  background: #292b1e;
+  border: 1px solid #4a4c37;
+}
+.terminal .map {
+  min-height: 17px;
+}
+.terminal .row:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+.terminal .inside .between {
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.terminal .step span {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.terminal .boot .logo {
+  width: min(76vw, 670px);
+}
+@media (max-width: 640px) {
+  .terminal .map-placeholder {
+    height: 13px;
+  }
+  .terminal header {
+    flex-wrap: wrap;
+  }
+  .terminal .controls button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .terminal .order {
+    font-size: 20px;
+  }
+}

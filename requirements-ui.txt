@@ -1,0 +1,2 @@
+# Install after the frozen modelling environment.
+streamlit==1.68.0
