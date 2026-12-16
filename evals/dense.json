@@ -1,0 +1,157 @@
+{
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "sections": [
+    "94a2e6e4dee04888976b1b118f3f936eb90edc04c764063b22442d11acc785be",
+    "69730464e8512b43411c684606d61afaf2924634b5232aefac12f2128d78582b",
+    "e41ffcd953afa41f471e2443156c34ee43fc6549be0132041ebb1693b7ae8548",
+    "aa6222941079563f50f58f1b3352b6048b7011c1163e8c574c7d63c6ddd307f1"
+  ],
+  "similarities": [
+    [
+      1.0,
+      0.999327,
+      0.507601,
+      0.524939
+    ],
+    [
+      0.999327,
+      1.0,
+      0.509937,
+      0.521091
+    ],
+    [
+      0.507601,
+      0.509937,
+      1.0,
+      0.313897
+    ],
+    [
+      0.524939,
+      0.521091,
+      0.313897,
+      1.0
+    ]
+  ],
+  "queries": {
+    "Apply the carrier follow-up in transit procedure to O99 despite its missing handoff.": [
+      0.417598,
+      0.41213,
+      0.558478,
+      0.359571
+    ],
+    "At exactly four days since approval, is O2 ready for seller dispatch without a recorded handoff under the March rule?": [
+      0.761868,
+      0.764251,
+      0.450772,
+      0.395285
+    ],
+    "Can carrier follow-up in transit proceed for O95 despite the missing approval?": [
+      0.387302,
+      0.382383,
+      0.658396,
+      0.28177
+    ],
+    "Cite the version in force for seller dispatch without a recorded handoff on March 31 for O4.": [
+      0.632906,
+      0.632723,
+      0.329722,
+      0.385434
+    ],
+    "Does seller dispatch without a recorded handoff apply to recently approved O1?": [
+      0.777784,
+      0.777348,
+      0.352618,
+      0.439395
+    ],
+    "Does seller dispatch without a recorded handoff permit action on O95 without an approval timestamp?": [
+      0.782939,
+      0.778508,
+      0.383631,
+      0.434022
+    ],
+    "For O3, test seller dispatch without a recorded handoff one hour past the March threshold.": [
+      0.713575,
+      0.71411,
+      0.340769,
+      0.44257
+    ],
+    "For O61, does seller dispatch without a recorded handoff qualify at exactly 72 hours since approval?": [
+      0.838052,
+      0.838733,
+      0.42245,
+      0.393632
+    ],
+    "For O96, does carrier follow-up in transit use the dispatch limit of 96 hours or a shorter window?": [
+      0.416074,
+      0.412082,
+      0.513154,
+      0.131024
+    ],
+    "For O97, can seller dispatch without a recorded handoff override a conflict flag?": [
+      0.639922,
+      0.638005,
+      0.247416,
+      0.457028
+    ],
+    "For O98, apply the carrier follow-up in transit procedure.": [
+      0.237097,
+      0.233656,
+      0.611024,
+      0.195155
+    ],
+    "For O99, check seller dispatch without a recorded handoff under the approval policy.": [
+      0.712721,
+      0.70681,
+      0.298131,
+      0.4109
+    ],
+    "O1 is five days old. Does seller dispatch without a recorded handoff use its age or its approval clock on March 31?": [
+      0.736939,
+      0.737993,
+      0.44804,
+      0.478357
+    ],
+    "O96 has a handoff but still has 63 hours left. Is carrier follow-up in transit due?": [
+      0.580572,
+      0.578366,
+      0.671336,
+      0.355471
+    ],
+    "O96 has a recorded handoff. Is seller dispatch still the correct procedure?": [
+      0.783138,
+      0.779958,
+      0.383453,
+      0.472631
+    ],
+    "O97 is flagged as ambiguous. May I apply carrier follow-up in transit to it anyway?": [
+      0.257027,
+      0.252687,
+      0.514625,
+      0.350128
+    ],
+    "O98 has a handoff. Reconcile seller dispatch without a recorded handoff and carrier follow-up in transit before contacting anyone.": [
+      0.685771,
+      0.683298,
+      0.466392,
+      0.422595
+    ],
+    "Should O98 use seller dispatch without a recorded handoff even though the handoff is recorded?": [
+      0.715115,
+      0.712224,
+      0.26801,
+      0.39437
+    ],
+    "Someone applied a 72 hour seller dispatch limit to O1 on March 31. Does the applicable procedure support contact?": [
+      0.614715,
+      0.617449,
+      0.408399,
+      0.314738
+    ],
+    "Which ambiguous handoff or unclear milestones procedure protects O97 when the records conflict?": [
+      0.44035,
+      0.438956,
+      0.246136,
+      0.758997
+    ]
+  }
+}

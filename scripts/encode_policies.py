@@ -25,6 +25,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--evaluation", action="store_true", help="Encode only the investigation policy cases")
     args = parser.parse_args()
     for name, digest in HASHES.items():
         if sha256((args.directory / name).read_bytes()).hexdigest() != digest:
@@ -50,6 +51,9 @@ def main():
     cases = json.loads((root / "policy_benchmark.json").read_text())
     extra = {question(c["age"], c["left"]) for c in transitions()}
     queries = sorted({q for _, q, _ in dev} | {c["question"] for c in cases} | extra)
+    if args.evaluation:
+        from evals.boundaries import cases as evaluation_cases
+        queries = sorted(c.question for c in evaluation_cases() if c.group == "policy")
     sections = load_sections()
     documents = [f"{s.heading}\n{s.text}" for s in sections]
     encode("warmup")
@@ -67,6 +71,10 @@ def main():
     replay = dict(revision=REVISION, sections=[s.digest for s in sections],
                   similarities=[[round(float(x), 6) for x in row] for row in vectors @ vectors.T],
                   queries=scores)
+    if args.evaluation:
+        with args.output.open("x") as out:
+            out.write(json.dumps(replay, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+        return
     index = Replay(sections, replay)
     questions = benchmark_cases()
     for mode in ("dense", "graph"):

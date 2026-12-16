@@ -22,6 +22,8 @@ This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https:
 
 **Phase 9.5** compares [keyword, hashed, dense and local graph retrieval](reports/policy-benchmark.md). On 24 policy questions the graph and dense rankings matched. Run the offline replay with `PYTHONPATH=src .venv/bin/python scripts/compare_policies.py`.
 
+**Phase 10** compares four investigation configurations on 120 synthetic cases, including 90 frozen evaluation cases. Read the [results and limits](reports/evaluation.md) or [replay the benchmark](docs/evaluation.md).
+
 ## Try the synthetic batch
 
 From the repository root, use Python 3.9+ with the standard library.
