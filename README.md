@@ -15,7 +15,7 @@ make demo
 
 Open [the workspace](http://127.0.0.1:5173/). The offline demo uses invented orders and scripted AI responses. No Olist files, PostgreSQL server or API key are required. Stop with Ctrl+C or `make stop` from another terminal.
 
-**Phase 12** packages the [local release](docs/release.md) with a [version manifest](release.json), architecture diagram, recovery guide and opt-in historical workflow. For the full development environment run `make setup`, then `make verify` with PostgreSQL 17 tools, OpenMP and Chrome installed. The Docker option still needs a container build and runtime check.
+**Phase 12** packages the [local release](docs/release.md) with a [version manifest](release.json), architecture diagram, recovery guide and opt-in historical workflow. For the full development environment run `make setup`, then `make verify` with PostgreSQL 17 tools, OpenMP and Chrome installed. The [Docker demo](docs/release.md#docker-option) was verified on Apple Silicon with synthetic data.
 
 ![Synthetic morning workspace with 100 of 120 orders selected](reports/figures/react-workspace.png)
 

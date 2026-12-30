@@ -101,19 +101,28 @@ Keep the dump protected. Compare the restored source fingerprint, row counts, st
 
 ## Docker option
 
-The following is a proposed local workflow. Docker was unavailable on the verification host. Version tags are pinned but may still change upstream. The image excludes private records, model binaries and the training environment. It runs as UID 10001. The frontend builds in a separate Node stage. Inspect the literal allowlist before building and publish only the UI on localhost.
+Verified with Docker Desktop 4.103.0 on Apple Silicon (Linux ARM64 containers). The React and Streamlit browser checks passed with a synthetic SQLite volume. Recreating the containers preserved the database and reproduced both native top-100 queues. The external PostgreSQL connection remains untested in Docker. Version tags are pinned but may still change upstream. The image excludes private records, model binaries and the training environment. It runs as UID 10001. The frontend builds in a separate Node stage. Inspect the literal allowlist before building and publish only the UI on localhost.
 
 ```sh
 python3 scripts/container-context.py && docker build -t fulfilment:12-rc.1 .
 docker volume create fulfilment-demo
 docker run --rm -v fulfilment-demo:/data fulfilment:12-rc.1 prepare-demo
-docker run -d --name fulfilment-api -p 127.0.0.1:5173:5173 \
+docker run -d --name fulfilment-api -p 127.0.0.1:5183:5173 \
   -v fulfilment-demo:/data:ro fulfilment:12-rc.1 api
 docker run -d --name fulfilment-web --network container:fulfilment-api fulfilment:12-rc.1 web
-docker exec fulfilment-web python -c 'import urllib.request as u; print(u.urlopen("http://127.0.0.1:5173/ready").read())'
+curl --retry 15 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:5183/ready
 ```
 
-Prepare the volume once. The loader refuses overwrite. The web process shares the API network namespace so the operations API can stay on its loopback interface. For Streamlit publish port 8501 on host loopback when creating the API container and replace the web command with `streamlit`. Stop the UI container before the API. Remove only those stopped containers when recreating them and retain the named volume.
+Open [the Docker demo](http://127.0.0.1:5183/) when the probe reports ready. The native demo can stay on port 5173. The web process shares the API network namespace so the operations API stays on loopback. For Streamlit, publish `-p 127.0.0.1:8513:8501` on the API container and run the UI command with `streamlit` in place of `web`. Visit port 8513 and check `/_stcore/health` there.
+
+To stop and remove these two containers while retaining the synthetic SQLite database, run the following commands.
+
+```sh
+docker stop fulfilment-web && docker stop fulfilment-api
+docker rm fulfilment-web fulfilment-api
+```
+
+To restart, repeat both `docker run -d` commands and the readiness check. Prepare the volume only once. The loader refuses to overwrite an existing database.
 
 For a separately provisioned PostgreSQL reader, the API accepts API_BACKEND=postgres and libpq settings. Supply a reachable local database via a mounted socket or configured private network and inject credentials at runtime. The container UI commands default to synthetic mode. Use the native workflow for historical review. No Compose services are required.
 
