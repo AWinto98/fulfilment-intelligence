@@ -15,9 +15,9 @@ scripts/compare.sh artifacts/ml/candidate
 scripts/mlflow.sh
 ```
 
-Open [Morning risk](http://127.0.0.1:5050/#/experiments/1) on the machine running the server. Filter with `params.mode = 'train'` and compare unique_late and median_hours. The four smoke runs use a smaller sample. Only the held-out run contains the selected model binary. Stop the foreground server with Ctrl+C. The SQLite metadata lives under artifacts/ml and the local artifact store under mlruns. Start the server from the same project location. Avoid entering personal information in experiment names.
+Open Morning risk from the local MLflow server at port 5050. Filter with `params.mode = 'train'` and compare unique_late and median_hours. The four smoke runs use a smaller sample. New runs log aggregate metrics and calibration summaries. Fitted models stay in their private training directories or reviewed archives. See the [model review guide](mlflow.md).
 
-Tracking failures leave the JSON and CSV records available. Pass `--no-tracking` to a Python stage to skip MLflow. Keep prior model directories for rollback. Nothing automatically promotes a candidate. Only load joblib files from trusted local runs. The checksum checks consistency with the manifest, not trustworthiness of an external file.
+Tracking failures leave the JSON and CSV records available. Pass `--no-tracking` to a Python stage to skip MLflow. Use the [local review workflow](mlflow.md) to reproduce a trial, compare validation metrics, explicitly select a reviewed model and restore a previous selection. Only load joblib files from trusted local runs. The checksum verifies consistency with the manifest.
 
 ## Artifact contract
 

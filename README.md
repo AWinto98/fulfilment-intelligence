@@ -55,6 +55,8 @@ Open [the workspace](http://127.0.0.1:5173/). The offline demo uses invented ord
 
 The [React and TypeScript workspace](docs/react.md) adds an order detail panel and a selector for local demo and historical services. Run `scripts/web.sh` after building the client.
 
+The [MLflow model review](docs/mlflow.md) reproduces saved scores, compares candidates on the same validation window, and rehearses explicit promotion and rollback. The [Langfuse trace replay](docs/langfuse.md) links synthetic evaluation cases to redacted spans and compares local latency across the four AI configurations.
+
 ## Try the synthetic batch
 
 From the repository root, use Python 3.9+ with the standard library.

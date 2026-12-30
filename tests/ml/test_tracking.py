@@ -13,10 +13,10 @@ def test_reject_untrusted_schema_before_loading(tmp_path):
         restore(tmp_path, {})
 
 
-def test_tracking_unavailable_and_disabled(monkeypatch):
-    def unavailable(uri):
+def test_tracking_unavailable_and_disabled(monkeypatch, tmp_path):
+    def unavailable(tracking_uri):
         raise RuntimeError("tracker unavailable")
-    monkeypatch.setitem(sys.modules, "mlflow", SimpleNamespace(set_tracking_uri=unavailable))
-    assert record("test", {}, {}, [], False) is None
+    monkeypatch.setitem(sys.modules, "mlflow", SimpleNamespace(MlflowClient=unavailable))
+    assert record("test", {}, {}, False) is None
     with pytest.warns(UserWarning, match="unavailable"):
-        assert record("test", {}, {}, [], True) is None
+        assert record("test", {}, {}, True, database=tmp_path / "tracking.db") is None

@@ -58,7 +58,7 @@ Expect 260. The API continues to read the original database. After inspection, r
 
 ## Optional tracking tools
 
-Start either service independently. Neither receives application data automatically. These profiles provide local tools for synthetic experiments. They do not enable model training, Langfuse or live AI calls.
+Start either service independently for local synthetic experiments. The [MLflow model review](mlflow.md) uses a separate local training database. The [Langfuse trace replay](langfuse.md) runs from the host and uses a loopback endpoint when export is enabled.
 
 ```sh
 docker compose --profile mlflow up -d --wait mlflow

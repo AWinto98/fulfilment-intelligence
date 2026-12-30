@@ -111,7 +111,7 @@ def validate(previous, out, tracking):
             row = tables[0].query("strategy == @name and policy == 'daily'").iloc[0]
             runs[name] = record("advanced-" + name, dict(mode="validation", seed=manifest["seed"],
                 source=manifest["source"], strategy=name, stop=str(rolling.STOP.date())),
-                row.drop(["strategy", "policy"]).to_dict(), [], True)
+                row.drop(["strategy", "policy"]).to_dict(), True)
     save(out / "selection.json", dict(choices=choices, folds=metadata, tracking=runs, brier=brier,
          previous=str(previous), hashes={str(p): digest(p) for p in
          [previous / "manifest.json", out / "validation.csv", out / "scores.csv",

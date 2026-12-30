@@ -1,5 +1,5 @@
 {
-  "release": "12-rc.2",
+  "release": "12-rc.3",
   "python": "3.12",
   "postgresql": "17",
   "api": "1.0",
@@ -26,11 +26,11 @@
   "evaluation": "offline-v1",
   "sha256": {
     "schema": "8264f9da2c712854145974d5144021adfa9e85ead780d2aaca6653b27d1714cc",
-    "model": "8df187a0e7b767385d7eb34489fc5ec3f46fffe8dc696eac4675be566e9135d7",
-    "prompts": "4602e6ce05fab818956e3bcfe805b9f352c5dcf208ee7aa585cc7f05c2549e1c",
+    "model": "74e3261fd4969feade0260e7fc2263b494d967578990b2cd1a0493fcd4b3cd90",
+    "prompts": "fbd266ab949176ca1e84b6eb892daada95f35d6fd1184883fda90ee3088d1db2",
     "policy": "033e08ff5a1ae5a06ec58fa8c63f67a0f21e221efaeea6338470ee1168647a80",
-    "benchmark": "83a7ac7b59085d5995b64856ef30532c7d1f2876921aa3f626d87c627ccbd13c",
-    "dependencies": "feae17b7fc935d6bd8e7d4aeb6e92de2ed636be6d7fb66a0ade3ee47247baf58",
+    "benchmark": "3d30ea605f618c548f9fbfe6cb9325897e8e7f037c5e32671fc7d29bc37cad58",
+    "dependencies": "1b3bd2fb53355a6f6a19c5d67c2a975101c7a8a04b2cdc28047b42b5c4f45539",
     "api": "724e11f23eecc537e712a438302a1eda52cddc26f77be235e4465821dd69a714",
     "workspace": "68c23d4fd36e8fb6c43b58645874c9c3e6e877d34234ebdcf1723f3ab5ecb29b",
     "container": "ff8d987ab961cdd02a9b92fd69c7d504e08dd0513cf89fcf7fd872de181ae599"

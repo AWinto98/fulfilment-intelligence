@@ -130,7 +130,7 @@ def test_redacted_otlp_wire_payload(monkeypatch):
             self.closed = True
 
     monkeypatch.setattr(tracing, "HTTPConnection", Connection)
-    trace = tracing.Trace(REQUEST_ID)
+    trace = tracing.Trace(REQUEST_ID, eval_case="synthetic private order ID", eval_config="D")
     trace.record("model", "turn", time.monotonic(), input_tokens=71, output_tokens=28)
     trace.record(
         "tool", "synthetic private order ID", time.monotonic(),
@@ -164,6 +164,10 @@ def test_redacted_otlp_wire_payload(monkeypatch):
     assert tool.name == "unknown"
     assert tool.status.message == "error"
     assert validation.status.message == "invalid"
+    validation_attrs = {attribute.key: attribute.value for attribute in validation.attributes}
+    assert validation_attrs["fulfilment.failure_category"].string_value == "invalid"
+    assert all("eval_" not in attribute.key for span in (root, model, tool, validation, retrieval)
+               for attribute in span.attributes)
     assert all(attribute.key != "gen_ai.usage.input_tokens" for attribute in retrieval.attributes)
 
 

@@ -1,12 +1,13 @@
 """Run fixed provider proposals through the production offline investigation loop."""
 from copy import copy
 from dataclasses import dataclass, field
-from time import perf_counter
+from time import monotonic, perf_counter
 
 from fulfilment.ai.agent import Replay, TURN, investigate
 from fulfilment.ai.memory import Session
 from fulfilment.ai.provider import Unavailable
 from fulfilment.ai.tools import REGISTRY, Tools
+from fulfilment.ai.tracing import Trace
 from fulfilment.api.contracts import Selection
 from fulfilment.retrieval.corpus import load_sections
 from scripts.check_investigations import populate
@@ -117,8 +118,9 @@ def verify(tools, facts):
     return True
 
 
-def run(service, case, config):
+def run(service, case, config, *, trace=None):
     started = perf_counter()
+    trace = trace if trace is not None else Trace(export=False)
     selection = Selection(run_id='demo', strategy=case.strategy, cutoff=case.cutoff, capacity=case.capacity)
     tools = LoggedTools(service, selection, sellers={'S1': 'seller-a', 'S2': 'seller-b'},
                         allowed=ACCESS[config])
@@ -134,7 +136,7 @@ def run(service, case, config):
         memory.resolve(previous, order='O1')
         kwargs = dict(session=memory, follow_up='order')
     provider = Recorded(case)
-    answer = investigate(tools, provider, case.question, **kwargs)
+    answer = investigate(tools, provider, case.question, _trace=trace, **kwargs)
     facts = {f.id: f.text for f in answer.findings}
     sources = {f'T{i}.{f.id}': f.text for i, (_, _, result) in enumerate(tools.log, 1)
                for f in result.facts}
@@ -148,7 +150,14 @@ def run(service, case, config):
     failure = provider.failure
     if answer.rounds > len(provider.valid) and not failure:
         failure = 'missing reply'
-    if config == 'D' and not verify(tools, facts):
-        failure, facts = 'verification', {}
+    if config == 'D':
+        verification_started = monotonic()
+        verified = verify(tools, facts)
+        trace.record('validation', 'source_verification', verification_started,
+                     status='ok' if verified else 'invalid', count=len(facts))
+        if not verified:
+            failure, facts = 'verification', {}
+    duration_ms = (perf_counter() - started) * 1000
+    trace.finish('partial' if failure or violations else answer.status)
     return Observation(answer.status, answer.calls, facts, sources, provider.valid, answer.limitations,
-                       (perf_counter() - started) * 1000, answer.request_id, provider.proposed, failure, violations)
+                       duration_ms, answer.request_id, provider.proposed, failure, violations)

@@ -6,6 +6,8 @@ Start with the full [Phase 4 training run](modelling.md) and [rolling validation
 
 Run in the locked Python 3.12 environment with local OpenMP. Use fresh private output directories. Only load trusted local joblib files. The checksums detect changes and do not authenticate an untrusted source.
 
+The historical locks pin the modelling source files. Use the matching checkout for an exact replay of an existing lock. Use the [model review walkthrough](mlflow.md) for the synthetic experiment and promotion rehearsal.
+
 ```sh
 .venv/bin/python -m pytest -q
 scripts/experiment.sh policies artifacts/ml/policy-example

@@ -2,4 +2,5 @@
 -r requirements-api-test.txt
 -r requirements-ui.txt
 playwright==1.66.0
+opentelemetry-proto==1.46.1
 pytest==9.2.0

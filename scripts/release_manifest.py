@@ -10,10 +10,11 @@ from fulfilment.retrieval import search
 MANIFEST = Path("release.json")
 GROUPS = {
     "schema": ["sql/*/*.sql", "src/fulfilment/api/schema.sql"],
-    "model": ["src/fulfilment/ml/*.py", "reports/model-card.md", "reports/advanced-model-card.md"],
+    "model": ["src/fulfilment/ml/*.py", "reports/model-card.md", "reports/advanced-model-card.md",
+              "scripts/ml.sh", "scripts/mlflow.sh", "scripts/model-review.sh"],
     "prompts": ["src/fulfilment/ai/*.py"],
     "policy": ["policies/demo/procedures.json", "src/fulfilment/retrieval/*.py"],
-    "benchmark": ["evals/manifest.json", "reports/evaluation.json"],
+    "benchmark": ["evals/manifest.json", "evals/manifest-replay-v2.json", "reports/evaluation.json"],
     "dependencies": ["pyproject.toml", "uv.lock", "requirements-release.txt", "frontend/package-lock.json"],
     "api": ["src/fulfilment/api/*.py", "scripts/check_investigations.py"],
     "workspace": ["frontend/src/*.ts", "frontend/src/*.tsx", "frontend/src/*.css",
@@ -37,7 +38,7 @@ def fingerprint(patterns):
 
 def manifest():
     return {
-        "release": "12-rc.2",
+        "release": "12-rc.3",
         "python": "3.12", "postgresql": "17",
         "api": "1.0", "schema": "features-v1", "ranking": ["deadline-v1", "milestone-v1"],
         "model": {"candidate": "XGBoost v1", "explanations": "tree-v1", "bundled": False},

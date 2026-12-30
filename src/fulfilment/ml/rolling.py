@@ -181,7 +181,7 @@ def main():
     if not args.no_tracking:
         for name, cols in groups.items():
             tracking[name] = record("rolling-" + name, dict(**metadata, predictors=",".join(cols)),
-                                    result[name], [], True)
+                                    result[name], True)
     files = [SQL, Path("uv.lock"), args.run / "queue.csv", args.output / "results.json", args.model / "freeze.json", args.output / "validation.csv",
              *sorted(Path("src/fulfilment/ml").glob("*.py"))]
     save(args.output / "manifest.json", dict(**metadata, raw=hashes, groups=groups, tracking=tracking,

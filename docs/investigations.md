@@ -73,7 +73,7 @@ The `investigation-v1` loop accepts up to 500 question characters, six calls and
 
 ## Langfuse and local traces
 
-By default, `answer.events` holds redacted request, model, validation and tool timing with counts, statuses and token usage when available. The request ID is random. No raw prompts, source identifiers, arguments, result text or exception messages enter spans. The trace includes only executed operations. A retrieval event counts the cited policy passages returned for review, zero or one. Set `FULFILMENT_TRACE=off` to disable tracing. The application writes no trace files. A future evaluation runner can associate its own case ID with the returned request ID locally.
+By default, `answer.events` holds redacted request, model, validation, tool and policy retrieval timing with counts, statuses and token usage when available. The request ID is random. Spans contain redacted metadata. A retrieval event counts the cited policy passages returned for review, zero or one. Set `FULFILMENT_TRACE=off` to disable tracing. The application writes no trace files. The [local trace replay](langfuse.md) joins synthetic evaluation case IDs and configurations to request IDs.
 
 To opt in to a self-hosted development instance, supply all three variables through a private environment and rerun the demo.
 
@@ -81,4 +81,4 @@ To opt in to a self-hosted development instance, supply all three variables thro
 - `FULFILMENT_LANGFUSE_PROJECT_ID` identifies the local project.
 - `FULFILMENT_LANGFUSE_SECRET_KEY` supplies its bearer credential.
 
-The adapter follows [Langfuse's OpenTelemetry ingestion guide](https://langfuse.com/integrations/native/opentelemetry) using HTTP/protobuf and the v4 header. It bypasses ambient proxies and exporters. Export is best effort with one worker, no backlog, no retries and no delivery guarantee. Slow or unavailable collectors can drop traces without losing findings. Unset the three variables to remove the integration. Sample all synthetic runs in memory and discard them with the response. For a local collector use a disposable project, remove traces after review and keep external destinations disabled. The tests decode mocked OTLP traffic and simulate collector failure. No live dashboard was verified.
+The adapter uses HTTP/protobuf and the v4 ingestion header. It bypasses ambient proxies and exporters. Export is best effort with one worker and no backlog or retries. Slow or unavailable collectors can drop traces while findings still return. Unset the three variables to stop exporting. See the [local trace guide](langfuse.md) for sampling, retention and the loopback transport check. [Langfuse OpenTelemetry ingestion guide](https://langfuse.com/integrations/native/opentelemetry)

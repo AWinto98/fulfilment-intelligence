@@ -5,7 +5,7 @@ import json
 import pytest
 
 from evals import operations, boundaries
-from evals.benchmark import LOCK, manifest, summary
+from evals.benchmark import LOCK, REPLAY_LOCK, manifest, replay_manifest, summary
 from evals.grade import grade
 from evals.replay import fixture, run
 from evals.schema import validate
@@ -30,7 +30,12 @@ def observe(tmp_path, monkeypatch):
 
 def test_freeze_and_partition():
     cases = validate([*operations.cases(), *boundaries.cases()])
-    assert manifest(cases) == json.loads(LOCK.read_text())
+    frozen = json.loads(LOCK.read_text())
+    stamp = manifest(cases)
+    assert replay_manifest(stamp, frozen) == json.loads(REPLAY_LOCK.read_text())
+    cases_with_changed_hash = dict(stamp['cases'], numeric01='changed')
+    with pytest.raises(ValueError, match='Frozen benchmark design changed'):
+        replay_manifest(dict(stamp, cases=cases_with_changed_hash), frozen)
     assert sum(c.split == 'dev' for c in cases) == 30
     cases[5] = replace(cases[5], family=cases[0].family)
     with pytest.raises(ValueError, match='partitions'):

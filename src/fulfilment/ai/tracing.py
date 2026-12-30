@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 
-_VERSION = "investigation-v1"
+PROMPT_VERSION = "investigation-v1"
 _KINDS = {
     "model": "generation", "tool": "tool", "validation": "guardrail",
     "retrieval": "retriever", "request": "agent",
@@ -18,13 +18,15 @@ _KINDS = {
 _NAMES = frozenset({
     "get_morning_summary", "get_high_risk_orders", "get_order_details",
     "get_seller_performance", "get_risk_explanation", "compare_time_periods",
-    "simulate_capacity", "draft_escalation", "search_policy", "turn", "answer", "proposal", "unknown",
+    "simulate_capacity", "draft_escalation", "search_policy", "turn", "answer", "proposal",
+    "source_verification", "unknown",
 })
 _STATUSES = frozenset({
     "ok", "error", "timeout", "invalid", "denied", "missing", "duplicate",
     "budget", "unavailable",
 })
 _FINAL_STATUSES = frozenset({"ok", "partial", "clarify"})
+_EVAL_CASE = re.compile(r"(?:numeric|explanation|multi|policy|insufficient|guardrail)(?:0[1-9]|1[0-9]|20)")
 _MAX_EVENTS = 63
 _OTLP_PATH = "/api/public/otel/v1/traces"
 _SOCKET_TIMEOUT = 0.05
@@ -42,7 +44,7 @@ class Event:
     count: int
     input_tokens: int | None = None
     output_tokens: int | None = None
-    version: str = _VERSION
+    version: str = PROMPT_VERSION
 
     @property
     def duration_ms(self) -> float:
@@ -56,8 +58,16 @@ def _count(value: int | None) -> int | None:
 
 
 class Trace:
-    def __init__(self, request_id: str, *, deadline: float | None = None):
+    def __init__(
+        self, request_id: str | None = None, *, deadline: float | None = None,
+        export: bool = True, eval_case: str | None = None, eval_config: str | None = None,
+    ):
         self._deadline = deadline
+        self._export = export
+        self._evaluation = None
+        if (type(eval_case) is str and _EVAL_CASE.fullmatch(eval_case) and type(eval_config) is str
+                and eval_config in {"A", "B", "C", "D"}):
+            self._evaluation = (eval_case, eval_config)
         self._enabled = os.getenv("FULFILMENT_TRACE") != "off"
         self._events: list[Event] = []
         self._finished = False
@@ -67,6 +77,10 @@ class Trace:
             self._request_id = request_id
         else:
             self._request_id = uuid4().hex
+
+    @property
+    def request_id(self) -> str:
+        return self._request_id
 
     @property
     def events(self) -> tuple[Event, ...]:
@@ -106,11 +120,15 @@ class Trace:
             self._timestamp(time.monotonic()), len(self._events),
         )
         self._events.append(root)
+        if not self._export:
+            return
         try:
             endpoint = _endpoint()
             if endpoint and _SLOT.acquire(blocking=False):
                 try:
-                    future = _EXPORT.submit(_export, endpoint, self._request_id, root, self._events[:-1])
+                    future = _EXPORT.submit(
+                        _export, endpoint, self._request_id, root, self._events[:-1], self._evaluation,
+                    )
                 except Exception:
                     _SLOT.release()
                     raise
@@ -122,8 +140,8 @@ class Trace:
             return
 
 
-def _export(endpoint, request_id, root, children):
-    _post(*endpoint, _encode(request_id, root, children))
+def _export(endpoint, request_id, root, children, evaluation):
+    _post(*endpoint, _encode(request_id, root, children, evaluation))
 
 
 def _endpoint() -> tuple[str, int, dict[str, str]] | None:
@@ -143,7 +161,9 @@ def _endpoint() -> tuple[str, int, dict[str, str]] | None:
     return host, url.port or 80, {"Authorization": "Bearer " + secret, "langfuse-project-id": project}
 
 
-def _encode(request_id: str, root: Event, children: list[Event]) -> bytes:
+def _encode(
+    request_id: str, root: Event, children: list[Event], evaluation: tuple[str, str] | None,
+) -> bytes:
     # Build OTLP directly so no SDK instrumentation, resource detectors or ambient exporters run.
     from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
 
@@ -159,13 +179,24 @@ def _encode(request_id: str, root: Event, children: list[Event]) -> bytes:
             parent_span_id=parent_id if index > 1 else b"", name=event.name, kind=1,
             start_time_unix_nano=event.started_ns, end_time_unix_nano=event.ended_ns,
         )
-        span.status.code = 1 if event.status == "ok" else 2
+        span.status.code = 1 if event.status in {"ok", "clarify"} else 2
         span.status.message = event.status
         span.attributes.add(key="langfuse.trace.name").value.string_value = root.name
         span.attributes.add(key="langfuse.version").value.string_value = event.version
         span.attributes.add(key="langfuse.observation.type").value.string_value = _KINDS[event.kind]
         span.attributes.add(key="fulfilment.kind").value.string_value = event.kind
+        span.attributes.add(key="fulfilment.status").value.string_value = event.status
         span.attributes.add(key="fulfilment.count").value.int_value = event.count
+        if event.status not in {"ok", "clarify"}:
+            span.attributes.add(key="fulfilment.failure_category").value.string_value = event.status
+        if evaluation:
+            case, config = evaluation
+            span.attributes.add(key="langfuse.observation.metadata.eval_case_id").value.string_value = case
+            span.attributes.add(key="langfuse.observation.metadata.eval_config").value.string_value = config
+            span.attributes.add(key="langfuse.trace.metadata.eval_case_id").value.string_value = case
+            span.attributes.add(key="langfuse.trace.metadata.eval_config").value.string_value = config
+            if event.kind == "model":
+                span.attributes.add(key="gen_ai.request.model").value.string_value = "scripted-offline"
         if event.input_tokens is not None:
             span.attributes.add(key="gen_ai.usage.input_tokens").value.int_value = event.input_tokens
         if event.output_tokens is not None:

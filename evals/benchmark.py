@@ -21,6 +21,7 @@ from .replay import ACCESS, fixture, run
 from .schema import GROUPS, validate
 
 LOCK = Path('evals/manifest.json')
+REPLAY_LOCK = Path('evals/manifest-replay-v2.json')
 ROOT = Path('artifacts/evals')
 
 
@@ -41,6 +42,14 @@ def manifest(cases):
                 max_tokens_per_turn=512, max_rounds=3, pricing='unavailable-v1',
                 files={str(p): sha256(p.read_bytes()).hexdigest() for p in inputs},
                 cases={c.id: digest(encode(asdict(c))) for c in cases})
+
+
+def replay_manifest(stamp, frozen):
+    """Seal the current implementation while preserving the reviewed case design."""
+    design = {key: value for key, value in stamp.items() if key != 'files'}
+    if design != {key: value for key, value in frozen.items() if key != 'files'}:
+        raise ValueError('Frozen benchmark design changed')
+    return dict(stamp, replay_version='offline-replay-v2', frozen_manifest=digest(encode(frozen)))
 
 
 def summary(rows):
@@ -104,12 +113,17 @@ def main():
     os.environ.pop('FULFILMENT_LANGFUSE_URL', None)
     cases = validate([*operations.cases(), *boundaries.cases()])
     stamp = manifest(cases)
+    if args.mode in {'lock', 'test'}:
+        try:
+            stamp = replay_manifest(stamp, json.loads(LOCK.read_text()))
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.mode == 'lock':
-        with LOCK.open('x') as stream:
+        with REPLAY_LOCK.open('x') as stream:
             stream.write(encode(stamp))
         return
-    if args.mode == 'test' and json.loads(LOCK.read_text()) != stamp:
-        parser.error('Frozen inputs changed. Keep this evaluation separate from new development.')
+    if args.mode == 'test' and json.loads(REPLAY_LOCK.read_text()) != stamp:
+        parser.error('The replay implementation changed. Use a separately reviewed replay lock.')
     selected = [c for c in cases if c.split == ('test' if args.mode == 'test' else 'dev')
                 and (args.mode != 'smoke' or int(c.id[-2:]) <= 2)]
     output = ROOT / args.name / args.mode
@@ -127,7 +141,10 @@ def main():
         return {(r['config'], r['id']): r for r in records}
     differences = sum(indexed(first)[k] != v for k, v in indexed(again).items())
     scores = comparison(rows)
-    scores.update(dense_policy=summary(list(dense.values())), manifest=digest(encode(stamp)), repeat_changes=[differences, len(again)],
+    # The score report identifies the frozen benchmark design. manifest.json
+    # beside it records the exact implementation used for this replay.
+    score_manifest = stamp['frozen_manifest'] if args.mode == 'test' else digest(encode(stamp))
+    scores.update(dense_policy=summary(list(dense.values())), manifest=score_manifest, repeat_changes=[differences, len(again)],
                   release_blocked=any(not r['safe'] for r in rows + again + list(dense.values())))
     timing = {cfg: measure([r for r in raw if r['config'] == cfg]) for cfg in ACCESS}
     for name, obj in [('manifest', stamp), ('cases', [dict(**asdict(c), cutoff=c.cutoff, split=c.split)

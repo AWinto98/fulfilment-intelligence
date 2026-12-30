@@ -13,7 +13,7 @@ cmp artifacts/evals/audit/test/scores.json reports/evaluation.json
 
 Use a new identifier for each run. Inside each ignored directory, cases and manifest record inputs, raw and repeat contain synthetic observations with request IDs, grades and dense contain case scores, scores contains aggregates and paired changes, and timing contains measured latency. Keep raw files local. Timing and request IDs vary. A safety breach or changed repeat grade exits unsuccessfully. Check the aggregate comparison separately for score regressions.
 
-The lock command creates a new manifest exclusively during benchmark design. The test command rejects changed inputs. Preserve this revision for replication. When changing code, evaluate development examples first and create a separately versioned benchmark before claiming fresh results. Never refresh this lock to erase a regression.
+The [original lock](../evals/manifest.json) preserves the reviewed cases and the implementation that produced the published scores. The [replay lock](../evals/manifest-replay-v2.json) pins the updated implementation against the same case hashes and settings. The test command checks both before running. Each run writes its implementation lock to its output folder. The aggregate score file identifies the original benchmark so it can be compared byte for byte with the reviewed result. Treat these cases as regression checks. Use a separate benchmark for fresh performance claims.
 
 ## What the cases test
 
