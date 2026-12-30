@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import numpy as np
@@ -99,6 +100,7 @@ def test_outcomes_and_temporal_columns_are_not_inputs(raw):
     pd.testing.assert_frame_equal(before, geography(raw, pd.Series(["001"])))
 
 
+@pytest.mark.skipif(os.getenv("FULFILMENT_PRIVATE_TESTS") != "1", reason="Private data checks require opt-in")
 def test_real_data_smoke_uses_pre_2018_orders_only():
     raw = Path(__file__).resolve().parents[2] / "data" / "raw"
     if not (raw / "olist_geolocation_dataset.csv").exists():

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readiness */
+        get: operations["readiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workspace": {
         parameters: {
             query?: never;
@@ -256,6 +273,27 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** Readiness */
+        Readiness: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "not_ready";
+            /** Services */
+            services: {
+                [key: string]: "ready" | "unavailable";
+            };
+            /**
+             * Frontend
+             * @enum {string}
+             */
+            frontend: "ready" | "unavailable";
+            /** Optional */
+            optional: {
+                [key: string]: "ready" | "unavailable";
+            };
+        };
         /** Seller */
         Seller: {
             /** Run Id */
@@ -409,6 +447,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    readiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Readiness"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Readiness"];
+                };
+            };
+        };
+    };
     workspace: {
         parameters: {
             query?: never;

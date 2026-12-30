@@ -4,7 +4,9 @@ from datetime import datetime
 import os
 from pathlib import Path
 import re
+from time import perf_counter
 from typing import Annotated, Literal
+from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -13,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import Field, field_validator
 
 from app import backend, state
+from app.monitor import Monitor
 from fulfilment.ai.evidence import Fact
 from fulfilment.api.contracts import (
     Comparison, Contract, Explanation, Order, Selection, Seller, Strategy, Summary, Unavailable,
@@ -95,6 +98,13 @@ class WorkspaceError(Contract):
     detail: str
 
 
+class Readiness(Contract):
+    status: Literal["ready", "not_ready"]
+    services: dict[Mode, Literal["ready", "unavailable"]]
+    frontend: Literal["ready", "unavailable"]
+    optional: dict[Literal["evaluation"], Literal["ready", "unavailable"]]
+
+
 class _ModeClient(backend.Client):
     def __init__(self, origin: str, mode: Mode):
         super().__init__(origin)
@@ -103,7 +113,9 @@ class _ModeClient(backend.Client):
     def runs(self) -> list[dict]:
         runs = super().runs()
         if self.mode == "demo":
-            valid = all(run["run_id"] == "demo" and run["source"] == "synthetic" for run in runs)
+            valid = all(run["run_id"] == "demo" and run["source"] == "synthetic"
+                        and run["feature_hash"] == "demo-v1" and run["capacity"] == 100
+                        and run["reentry"] == "daily" for run in runs)
         else:
             valid = all(re.fullmatch(r"[0-9a-f]{64}", run["source"]) for run in runs)
         if not valid:
@@ -165,9 +177,13 @@ def _action_result(client: _ModeClient, body: WorkspaceRequest, snapshot: dict) 
 def create_app() -> FastAPI:
     clients = _configured_clients()
     app = FastAPI(title="Local fulfilment workspace", docs_url=None, redoc_url=None)
+    app.state.monitor = Monitor()
 
     @app.middleware("http")
     async def local_requests(request: Request, call_next):
+        request_id = uuid4().hex
+        started = perf_counter()
+        request.state.fallbacks = 0
         hosts = request.headers.getlist("host")
         host = HOST.fullmatch(hosts[0]) if len(hosts) == 1 else None
         if not host or (host[1] and not 1 <= int(host[1]) <= 65535):
@@ -178,7 +194,30 @@ def create_app() -> FastAPI:
         else:
             response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Request-ID"] = request_id
+        route = {"/workspace": "workspace", "/ready": "ready"}.get(request.url.path, "other")
+        app.state.monitor.record(request_id, route, response.status_code,
+                                 (perf_counter() - started) * 1000, request.state.fallbacks)
         return response
+
+    @app.get("/ready", operation_id="readiness", response_model=Readiness,
+             responses={503: {"model": Readiness}})
+    def readiness():
+        services = {}
+        for mode, client in clients.items():
+            try:
+                snapshot = _selection(client, WorkspaceRequest(mode=mode))
+                fields = {key: snapshot[key] for key in Workspace.model_fields if key in snapshot}
+                Workspace.model_validate(dict(fields, available_modes=list(clients), result=None))
+                services[mode] = "ready"
+            except Exception:
+                services[mode] = "unavailable"
+        frontend = "ready" if all((DIST / name).is_file() for name in (
+            "index.html", "workspace.js", "workspace.css")) else "unavailable"
+        ready = bool(services) and all(value == "ready" for value in services.values()) and frontend == "ready"
+        result = Readiness(status="ready" if ready else "not_ready", services=services,
+                           frontend=frontend, optional={"evaluation": "ready" if state.evaluation() else "unavailable"})
+        return JSONResponse(result.model_dump(mode="json"), status_code=200 if ready else 503)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(_request: Request, _error: RequestValidationError):
@@ -186,21 +225,26 @@ def create_app() -> FastAPI:
 
     @app.post("/workspace", operation_id="workspace", response_model=Workspace,
               responses={code: {"model": WorkspaceError} for code in (400, 403, 409, 422, 500, 503)})
-    def workspace(body: WorkspaceRequest) -> Workspace:
+    def workspace(body: WorkspaceRequest, request: Request) -> Workspace:
         client = clients.get(body.mode)
         if client is None:
             raise HTTPException(503, "This dataset mode is unavailable. Start its local service.")
         try:
             snapshot = _selection(client, body)
             result = _action_result(client, body, snapshot)
+            if result:
+                explanation = result.get("explanation")
+                request.state.fallbacks = int(
+                    result.get("status") in {"partial", "clarify"}
+                    or (isinstance(explanation, dict) and explanation.get("status") == "unavailable"))
             fields = {key: snapshot[key] for key in Workspace.model_fields if key in snapshot}
             return Workspace.model_validate(dict(fields, available_modes=list(clients), result=result))
         except HTTPException:
             raise
         except backend.Unavailable:
             raise HTTPException(503, "The workspace data is unavailable. Check the local service and retry.") from None
-        except Exception as error:
-            LOGGER.error("Workspace failed with %s", type(error).__name__)
+        except Exception:
+            LOGGER.error("Workspace request failed")
             raise HTTPException(500, "The workspace could not complete this request. Reload and retry.") from None
 
     if DIST.is_dir():

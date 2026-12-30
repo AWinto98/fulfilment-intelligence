@@ -4,6 +4,23 @@ Which 100 orders should a marketplace operations team investigate each morning?
 
 This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) to compare two ways to fill that queue. The baseline prioritises the earliest promised deliveries. The second approach also considers order age, carrier handoff and seller history.
 
+## Run the local demo
+
+From a fresh checkout on macOS or Linux, use Python 3.12, uv, Node.js, npm and Make.
+
+```sh
+make setup-demo
+make demo
+```
+
+Open [the workspace](http://127.0.0.1:5173/). The offline demo uses invented orders and scripted AI responses. No Olist files, PostgreSQL server or API key are required. Stop with Ctrl+C or `make stop` from another terminal.
+
+**Phase 12** packages the [local release](docs/release.md) with a [version manifest](release.json), architecture diagram, recovery guide and opt-in historical workflow. For the full development environment run `make setup`, then `make verify` with PostgreSQL 17 tools, OpenMP and Chrome installed. The Docker option still needs a container build and runtime check.
+
+![Synthetic morning workspace with 100 of 120 orders selected](reports/figures/react-workspace.png)
+
+## Findings and implementation
+
 **Phase 1** includes a CSV profiler, a PostgreSQL raw loader and synthetic test data. **Phase 2** adds typed staging, a validated timeline and coverage profiles. See the [build commands, field dictionary and findings](docs/staging.md). **Phase 3** replays 455 mornings. In the held-out period, deadline-first identified 1,640 distinct late orders versus 405 for the milestone rule. Read the [operations memo](reports/decision.md), [rebuild guide](docs/simulation.md) and [synthetic queue](reports/examples/morning.csv).
 
 **Phase 4** compares four model families in 20 Optuna trials tracked locally with MLflow. The selected XGBoost candidate flagged 1,591 distinct late orders. Deadline-first remains the recommended queue. See the [model card](reports/model-card.md) and [training guide](docs/modelling.md).
@@ -57,7 +74,7 @@ Use a dedicated database. A changed input batch replaces the three raw tables' c
 
 ## SQL pipeline
 
-Each stage will consume the preceding stages in numerical order.
+The analytical pipeline runs in numerical order. The API and retrieval schemas support the application.
 
 | Directory | Responsibility |
 | --- | --- |
@@ -67,6 +84,9 @@ Each stage will consume the preceding stages in numerical order.
 | `sql/04_features/` | Calculate milestones and seller history using only information available by the cutoff. |
 | `sql/05_ranking/` | Rank both queues with deterministic ties, a shared repeat-alert policy and suggested follow-up actions. |
 | `sql/06_evaluation/` | Join subsequent outcomes to the queues and compare performance on later weeks. |
+| `sql/07_modelling/` | Independently check model scores and ranking comparisons. |
+| `sql/08_api/` | Provide restricted, read-only views over imported runs. |
+| `sql/09_retrieval/` | Set up the optional PostgreSQL policy index. |
 
 Start with one morning and verify the order counts before expanding the date range. Keep eventual outcomes out of ranking. Compare unique late orders flagged, the share of slots spent on eventual late orders and the time from first alert to deadline. Historical results can measure warning time. Estimating prevented delays would require a live pilot.
 

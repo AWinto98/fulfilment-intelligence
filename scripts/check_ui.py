@@ -30,7 +30,8 @@ def walkthrough(page, port, images):
 
     root = page.locator('#workspace')
     terminal = page.locator('.terminal')
-    heading('Morning overview')
+    # A fresh environment can spend several seconds importing the UI dependencies.
+    expect(page.locator('h1')).to_have_text('Morning overview', timeout=30000)
     expect(root).to_contain_text('Synthetic demo')
     expect(root).to_contain_text('100 / 120')
     expect(root).to_contain_text('80 orders appear in both')

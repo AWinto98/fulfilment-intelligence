@@ -78,16 +78,22 @@ def test_export_rejects_disallowed_origins(monkeypatch, url):
 
 def test_unavailable_collector_preserves_metadata(monkeypatch):
     configure(monkeypatch)
+    # Wait for the worker before removing the transport mock. A first-time
+    # protobuf import can outlast the caller's intentionally short timeout.
+    from threading import Event
+    attempted = Event()
     attempts = []
 
     def unavailable(*args, **kwargs):
         attempts.append((args, kwargs))
+        attempted.set()
         raise TimeoutError("synthetic private failure detail")
 
     monkeypatch.setattr(tracing, "HTTPConnection", unavailable)
     trace = tracing.Trace(REQUEST_ID)
     trace.finish("ok")
     trace.finish("ok")
+    assert attempted.wait(5)
     assert len(attempts) == 1
     assert attempts[0][1]["timeout"] <= 0.1
     assert trace.events[-1].status == "ok"

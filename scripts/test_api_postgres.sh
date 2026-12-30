@@ -1,38 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-pg_bin=${PGBIN:-}
-if [[ -z "$pg_bin" ]]; then
-    if pg_server=$(command -v postgres); then
-        pg_bin=$(dirname "$pg_server")
-    elif [[ -x /opt/homebrew/opt/postgresql@17/bin/postgres ]]; then
-        pg_bin=/opt/homebrew/opt/postgresql@17/bin
-    fi
-fi
-if [[ -z "$pg_bin" || ! -x "$pg_bin/initdb" || ! -x "$pg_bin/postgres" ]]; then
-    echo 'Set PGBIN to the directory containing initdb and postgres.' >&2
-    exit 1
-fi
-
-cd "$root"
-mkdir -p "$root/.local/scratch"
-work=$(mktemp -d "$root/.local/scratch/pg.XXXXXXXX")
-cleanup() {
-    if [[ -e "$work/data/postmaster.pid" ]]; then
-        "$pg_bin/pg_ctl" -D "$work/data" -m fast -w stop || return 1
-    fi
-    rm -rf -- "$work"
-}
-trap cleanup EXIT
-"$pg_bin/initdb" -D "$work/data" --username=api_test_owner --no-locale --encoding=UTF8 \
-    --auth=trust --no-sync > "$work/init.log" 2>&1 || { cat "$work/init.log" >&2; exit 1; }
-
-# Only the owner can reach this private Unix socket. Disable TCP entirely.
-unset PGSERVICE PGHOSTADDR PGOPTIONS
-export PGHOST="$work" PGUSER=api_test_owner PGDATABASE=postgres PGPORT=55432
-"$pg_bin/pg_ctl" -D "$work/data" -l "$work/server.log" \
-    -o "-h '' -k '$work' -p $PGPORT" -w start || { cat "$work/server.log" >&2; exit 1; }
+# Share the private, socket-only PostgreSQL setup with release verification.
+source "$(dirname "${BASH_SOURCE[0]}")/release_sql.sh"
+start_release_postgres
 
 run_sql() {
     local log=$1
@@ -91,5 +62,6 @@ for expected in API_POSTGRES_VERIFIED rankings_pkey candidates_pkey candidates_s
     fi
 done
 grep -E 'Index( Only)? Scan|Execution Time|API_POSTGRES_VERIFIED' "$work/verify.log"
-API_TEST_CLUSTER="$work" "$root/.venv/bin/python" -m pytest -q tests/api/test_load.py::test_isolated_postgres
+API_TEST_CLUSTER="$PGHOST" "$release_python" -m pytest -q -o cache_dir="$work/pytest-cache" \
+    --basetemp="$work/pytest-api" tests/api/test_load.py::test_isolated_postgres
 echo 'PostgreSQL migration, reader grants, query plans, COPY and HTTP queries verified.'

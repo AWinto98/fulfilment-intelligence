@@ -1,5 +1,6 @@
 import csv
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -153,6 +154,7 @@ def test_requires_matching_run_id(db, run):
         load_run(db, run)
 
 
+@pytest.mark.skipif(os.getenv("FULFILMENT_PRIVATE_TESTS") != "1", reason="Private data checks require opt-in")
 def test_import_real_morning(db, tmp_path):
     sources = sorted((ROOT / "artifacts/simulation").glob("2017-04-03-2017-04-04.*"))
     if not sources:

@@ -85,7 +85,8 @@ def walkthrough(page, port, history, images):
     expect(page.get_by_role("dialog")).to_be_visible()
     page.keyboard.press("Escape")
     expect(row).to_be_focused()
-    assert abs(page.evaluate("scrollY") - position) < 3
+    # Native dialog focus may return before React restores scroll on the next frame.
+    page.wait_for_function("y => Math.abs(scrollY - y) < 3", arg=position, timeout=2000)
     click("Next")
     click("Open order O16")
     expect(page.get_by_role("dialog")).to_be_visible()
