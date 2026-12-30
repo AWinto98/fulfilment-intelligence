@@ -6,7 +6,17 @@ This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https:
 
 ## Run the local demo
 
-From a fresh checkout on macOS or Linux, use Python 3.12, uv, Node.js, npm and Make.
+With Docker Desktop running, start PostgreSQL, FastAPI and both dashboards from the repository root.
+
+```sh
+docker compose up --build -d --wait
+```
+
+Open [React](http://127.0.0.1:5183/) or [Streamlit](http://127.0.0.1:8513/). Both use the same synthetic data and scripted responses. Stop with `docker compose down` to keep the database for next time. The [Compose guide](docs/compose.md) covers backups, optional tracking tools and a disposable recovery test.
+
+### Native demo
+
+For a lightweight SQLite demo on macOS or Linux, use Python 3.12, uv, Node.js, npm and Make.
 
 ```sh
 make setup-demo

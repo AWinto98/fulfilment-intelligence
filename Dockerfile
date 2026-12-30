@@ -26,6 +26,8 @@ COPY app/ app/
 COPY policies/ policies/
 COPY reports/evaluation.json reports/evaluation.json
 COPY scripts/check_investigations.py scripts/check_investigations.py
+COPY sql/08_api/migrate.sql sql/08_api/migrate.sql
+COPY scripts/compose_seed.py scripts/compose_seed.py
 COPY scripts/container-entrypoint.sh scripts/container-entrypoint.sh
 COPY --from=frontend /build/frontend/dist/ frontend/dist/
 RUN mkdir -p /data && chown 10001:10001 /data

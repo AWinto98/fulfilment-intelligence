@@ -1,6 +1,6 @@
-# Local release 12-rc.1
+# Local release 12-rc.2
 
-Run the React workspace against a disposable synthetic database. All services bind to loopback on the native path. There is no hosted endpoint, live model, mail sender or telemetry collector in this release.
+Run the React workspace against a disposable synthetic database. All services bind to loopback on the native path. The default demo uses no hosted endpoint, live model, mail sender or telemetry collector. For the PostgreSQL stack and optional local tracking profiles, see the [Compose guide](compose.md).
 
 ## First start
 
@@ -101,15 +101,15 @@ Keep the dump protected. Compare the restored source fingerprint, row counts, st
 
 ## Docker option
 
-Verified with Docker Desktop 4.103.0 on Apple Silicon (Linux ARM64 containers). The React and Streamlit browser checks passed with a synthetic SQLite volume. Recreating the containers preserved the database and reproduced both native top-100 queues. The external PostgreSQL connection remains untested in Docker. Version tags are pinned but may still change upstream. The image excludes private records, model binaries and the training environment. It runs as UID 10001. The frontend builds in a separate Node stage. Inspect the literal allowlist before building and publish only the UI on localhost.
+Verified with Docker Desktop 4.103.0 on Apple Silicon (Linux ARM64 containers). The React and Streamlit browser checks passed with a synthetic SQLite volume. Recreating the containers preserved the database and reproduced both native top-100 queues. The [Compose stack](compose.md) verifies the PostgreSQL path against a dedicated synthetic database. Version tags are pinned but may still change upstream. The image excludes private records, model binaries and the training environment. It runs as UID 10001. The frontend builds in a separate Node stage. Inspect the literal allowlist before building and publish only the UI on localhost.
 
 ```sh
-python3 scripts/container-context.py && docker build -t fulfilment:12-rc.1 .
+python3 scripts/container-context.py && docker build -t fulfilment:12-rc.2 .
 docker volume create fulfilment-demo
-docker run --rm -v fulfilment-demo:/data fulfilment:12-rc.1 prepare-demo
+docker run --rm -v fulfilment-demo:/data fulfilment:12-rc.2 prepare-demo
 docker run -d --name fulfilment-api -p 127.0.0.1:5183:5173 \
-  -v fulfilment-demo:/data:ro fulfilment:12-rc.1 api
-docker run -d --name fulfilment-web --network container:fulfilment-api fulfilment:12-rc.1 web
+  -v fulfilment-demo:/data:ro fulfilment:12-rc.2 api
+docker run -d --name fulfilment-web --network container:fulfilment-api fulfilment:12-rc.2 web
 curl --retry 15 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:5183/ready
 ```
 

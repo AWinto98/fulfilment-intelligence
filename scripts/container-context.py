@@ -13,7 +13,7 @@ import re
 REVIEWED = re.compile(
     r'(?:Dockerfile|\.dockerignore|requirements-release\.txt|'
     r'reports/evaluation\.json|policies/demo/procedures\.json|'
-    r'scripts/(?:check_investigations\.py|container-entrypoint\.sh)|'
+    r'sql/08_api/migrate\.sql|scripts/(?:compose_seed\.py|check_investigations\.py|container-entrypoint\.sh)|'
     r'src/fulfilment/__init__\.py|'
     r'src/fulfilment/(?:api|ai|retrieval)/[a-z_]+\.(?:py|sql)|'
     r'app/[a-z_]+\.(?:py|js|css)|'
@@ -49,7 +49,7 @@ def inspect_context(root: Path) -> list[str]:
         if not actual.is_file():
             raise ValueError('Missing context file: ' + name)
         paths.append(name)
-    required = {'Dockerfile', '.dockerignore', 'requirements-release.txt',
+    required = {'scripts/compose_seed.py', 'sql/08_api/migrate.sql', 'Dockerfile', '.dockerignore', 'requirements-release.txt',
                 'frontend/package-lock.json', 'scripts/container-entrypoint.sh',
                 'src/fulfilment/api/schema.sql', 'policies/demo/procedures.json'}
     if not required <= set(paths):

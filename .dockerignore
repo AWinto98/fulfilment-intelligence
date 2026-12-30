@@ -63,3 +63,5 @@
 !src/fulfilment/retrieval/rules.py
 !src/fulfilment/retrieval/search.py
 !src/fulfilment/retrieval/transitions.py
+!sql/08_api/migrate.sql
+!scripts/compose_seed.py

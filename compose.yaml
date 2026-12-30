@@ -1,0 +1,122 @@
+name: fulfilment
+include: [compose.tracking.yaml]
+
+x-app: &app
+  image: fulfilment:${COMPOSE_PROJECT_NAME}-demo
+  pull_policy: never
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+
+x-probe: &probe
+  interval: 10s
+  timeout: 5s
+  retries: 6
+  start_period: 20s
+  start_interval: 2s
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17-bookworm@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        # Runs only inside the pgvector container. Only the seed job shares its admin socket.
+        set -eu
+        random_hex() {
+            od -An -N32 -tx1 /dev/urandom | tr -d ' \n'
+        }
+        if [ ! -s /run/reader/password ]; then
+            (umask 077; random_hex > /run/reader/password.new)
+            test "$$(wc -c < /run/reader/password.new)" -eq 64
+            chown 10001:10001 /run/reader/password.new
+            mv /run/reader/password.new /run/reader/password
+        fi
+        # No remote administrator needs this generated bootstrap password.
+        POSTGRES_PASSWORD=$$(random_hex)
+        test "$${#POSTGRES_PASSWORD}" -eq 64
+        export POSTGRES_PASSWORD
+        exec docker-entrypoint.sh postgres
+    environment:
+      POSTGRES_DB: fulfilment
+      POSTGRES_INITDB_ARGS: "--auth-local=trust --auth-host=scram-sha-256"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+      - reader:/run/reader
+    healthcheck:
+      <<: *probe
+      # The temporary initdb server listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "fulfilment"]
+
+  seed:
+    <<: *app
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    network_mode: none
+    entrypoint: ["python", "-m", "scripts.compose_seed"]
+    environment:
+      PGHOST: /var/run/postgresql
+      PGUSER: postgres
+      PGDATABASE: fulfilment
+    volumes:
+      - socket:/var/run/postgresql:ro
+      - reader:/run/reader:ro
+
+  api:
+    <<: *app
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    environment:
+      API_BACKEND: postgres
+      API_BRIEFINGS: fake
+      PGHOST: db
+      PGDATABASE: fulfilment
+      PGUSER: fulfilment_api
+    volumes:
+      - reader:/run/reader:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export PGPASSWORD="$$(cat /run/reader/password)"
+        exec /bin/sh scripts/container-entrypoint.sh api
+    # Both UIs share this network namespace. The API stays on loopback.
+    ports:
+      - "127.0.0.1:${FULFILMENT_WEB_PORT:-5183}:5173"
+      - "127.0.0.1:${FULFILMENT_STREAMLIT_PORT:-8513}:8501"
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/ready', timeout=4)"]
+
+  web:
+    <<: *app
+    network_mode: service:api
+    depends_on:
+      api:
+        condition: service_healthy
+        restart: true
+    command: ["web"]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5173/ready', timeout=4)"]
+
+  streamlit:
+    <<: *app
+    network_mode: service:api
+    depends_on:
+      api:
+        condition: service_healthy
+        restart: true
+    environment:
+      STREAMLIT_BROWSER_SERVER_ADDRESS: localhost
+    command: ["streamlit"]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+
+volumes:
+  pgdata:
+  socket:
+  reader:

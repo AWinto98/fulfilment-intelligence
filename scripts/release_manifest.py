@@ -19,7 +19,8 @@ GROUPS = {
     "workspace": ["frontend/src/*.ts", "frontend/src/*.tsx", "frontend/src/*.css",
                   "frontend/index.html", "frontend/build.mjs", "frontend/package.json",
                   "frontend/tsconfig.json", "app/*.py", "app/*.css", "app/*.js"],
-    "container": ["Dockerfile", ".dockerignore", "scripts/container-entrypoint.sh"],
+    "container": ["Dockerfile", ".dockerignore", "scripts/container-entrypoint.sh",
+                  "compose.yaml", "compose.tracking.yaml", "scripts/compose_seed.py"],
 }
 
 
@@ -36,7 +37,7 @@ def fingerprint(patterns):
 
 def manifest():
     return {
-        "release": "12-rc.1",
+        "release": "12-rc.2",
         "python": "3.12", "postgresql": "17",
         "api": "1.0", "schema": "features-v1", "ranking": ["deadline-v1", "milestone-v1"],
         "model": {"candidate": "XGBoost v1", "explanations": "tree-v1", "bundled": False},

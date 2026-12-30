@@ -1,5 +1,5 @@
 {
-  "release": "12-rc.1",
+  "release": "12-rc.2",
   "python": "3.12",
   "postgresql": "17",
   "api": "1.0",
@@ -33,6 +33,6 @@
     "dependencies": "feae17b7fc935d6bd8e7d4aeb6e92de2ed636be6d7fb66a0ade3ee47247baf58",
     "api": "724e11f23eecc537e712a438302a1eda52cddc26f77be235e4465821dd69a714",
     "workspace": "68c23d4fd36e8fb6c43b58645874c9c3e6e877d34234ebdcf1723f3ab5ecb29b",
-    "container": "1b767dd5a79c97f2978904a748180c076a525861d2162ad28c6fde718963435d"
+    "container": "ff8d987ab961cdd02a9b92fd69c7d504e08dd0513cf89fcf7fd872de181ae599"
   }
 }
