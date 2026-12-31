@@ -2,7 +2,32 @@
 
 Which 100 orders should a marketplace operations team investigate each morning?
 
-This project uses PostgreSQL and the [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) to compare two ways to fill that queue. The baseline prioritises the earliest promised deliveries. The second approach also considers order age, carrier handoff and seller history.
+**Start with the earliest promised deliveries.** Across 91 mornings, this simple SQL rule flagged 49 more distinct late orders than XGBoost with the same median warning time. The milestone rule gave staff much more notice but caught far fewer late orders.
+
+| Queue strategy | Distinct late orders flagged | Median warning |
+| --- | ---: | ---: |
+| Earliest deadline first | **1,640** | 39 hours |
+| XGBoost | 1,591 | 39 hours |
+| Fulfilment milestones | 405 | 183 hours |
+
+The [historical comparison](reports/model-card.md) used the same 100 daily slots for each strategy. In a [separate eight-week test](reports/advanced-model-card.md), limiting each order to one initial investigation freed up slots and caught all 662 confirmed late orders, up from 650. That would also raise the workload from 2,067 to 5,600 distinct cases. A pilot would need to track follow-up work and measure how many delays staff could prevent.
+
+[Run the demo](#run-the-local-demo) · [Read the operations memo](reports/decision.md) · [Explore the SQL](sql/)
+
+![Synthetic morning workspace with 100 of 120 orders selected](reports/figures/react-workspace.png)
+
+## How the queue works
+
+- **PostgreSQL** reconstructs each morning from the [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Ranking uses only information available by the cutoff.
+- **Python, XGBoost and MLflow** compare risk models against the SQL rules. TreeSHAP shows which factors influenced individual scores.
+- **FastAPI** serves the queue to [React](docs/react.md) and [Streamlit](docs/application.md). Staff can inspect an order, review cited policies and decide what to do next.
+
+<details>
+<summary>View the Streamlit dashboard</summary>
+
+![Streamlit fulfilment workspace](reports/figures/workspace.png)
+
+</details>
 
 ## Run the local demo
 
@@ -25,11 +50,9 @@ make demo
 
 Open [the workspace](http://127.0.0.1:5173/). The offline demo uses invented orders and scripted AI responses. No Olist files, PostgreSQL server or API key are required. Stop with Ctrl+C or `make stop` from another terminal.
 
-**Phase 12** packages the [local release](docs/release.md) with a [version manifest](release.json), architecture diagram, recovery guide and opt-in historical workflow. For the full development environment run `make setup`, then `make verify` with PostgreSQL 17 tools, OpenMP and Chrome installed. The [Docker demo](docs/release.md#docker-option) was verified on Apple Silicon with synthetic data.
+See the [local release guide](docs/release.md) for a [version manifest](release.json), architecture diagram, recovery guide and opt-in historical workflow. For the full development environment run `make setup`, then `make verify` with PostgreSQL 17 tools, OpenMP and Chrome installed. The [Docker demo](docs/release.md#docker-option) was verified on Apple Silicon with synthetic data.
 
-![Synthetic morning workspace with 100 of 120 orders selected](reports/figures/react-workspace.png)
-
-## Findings and implementation
+## Reproduce the analysis and application
 
 **Phase 1** includes a CSV profiler, a PostgreSQL raw loader and synthetic test data. **Phase 2** adds typed staging, a validated timeline and coverage profiles. See the [build commands, field dictionary and findings](docs/staging.md). **Phase 3** replays 455 mornings. In the held-out period, deadline-first identified 1,640 distinct late orders versus 405 for the milestone rule. Read the [operations memo](reports/decision.md), [rebuild guide](docs/simulation.md) and [synthetic queue](reports/examples/morning.csv).
 
@@ -108,3 +131,7 @@ Start with one morning and verify the order counts before expanding the date ran
 - Put small synthetic cases in `tests/fixtures/` and SQL checks for duplicate orders, impossible timestamps and future information in `tests/sql/`.
 - Write generated exports to `outputs/`. Keep reviewed, shareable examples in `reports/examples/`, charts in `reports/figures/` and the decision memo in `reports/`.
 - Keep private plans, notes and experiments under `.local/`. Git ignores that directory.
+
+## Licence and data
+
+The [MIT licence](LICENSE) covers the original software and accompanying documentation. Olist distributes the [Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The dataset is excluded from this repository. See the [data guide](data/README.md) for historical runs.
